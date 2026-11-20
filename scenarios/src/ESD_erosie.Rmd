@@ -90,7 +90,7 @@ De volgende datasets worden gebruikt:
 
 ```{r bestanden_folders}
 
-studiegebied <- "herk_mombeek"
+studiegebied <- "rivierbeek"
 
 # Kies de bestanden die je nodig hebt
 # ecosysteem_2022_upd.tif is steeds nodig als referentieraster
@@ -558,7 +558,7 @@ startkaart <- rast(file.path(result_path, "start_erosie.tif"))
 totaal_start <- global(startkaart, fun = "sum", na.rm = TRUE)$sum
 
 scenario_files <- c(scen1, scen2, scen3_bos, scen3_gras)
-scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 bos", "Scenario 3 gras")
+scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
 
 resultaten <- list()
 
@@ -789,9 +789,9 @@ scen3_bos_lb <- ifel(scen3_bos_lu %in% landbouw | scen3_bos_kle > 0, 1, 0)
 scen3_gras_lb <- ifel(scen3_gras_lu %in% landbouw | scen3_gras_kle > 0, 1, 0)
 
 # 6. afstroomgebied en hag
-afstroomgebied <- ifel(is.na(afstroomgebied), 0, 1)
+afstroomgebied_01 <- ifel(is.na(afstroomgebied), 0, 1)
 
-hag <- ifel(is.na(hag), 0, 1)
+hag_01 <- ifel(is.na(hag), 0, 1)
 
 # ==========================================
 # STAP 2: kruistabellen maken
@@ -854,10 +854,10 @@ bereken_scenario <- function(lu_raster, erosie_raster, afstroom_raster, landbouw
 }
 
 # 4. voer de berekening uit voor elk scenario
-res1 <- bereken_scenario(lu_lijst[[1]], erosie_lijst[[1]], afstroomgebied, landbouw_lijst[[1]], hag, "scen1")
-res2 <- bereken_scenario(lu_lijst[[2]], erosie_lijst[[2]], afstroomgebied, landbouw_lijst[[2]], hag, "scen2")
-res3 <- bereken_scenario(lu_lijst[[3]], erosie_lijst[[3]], afstroomgebied, landbouw_lijst[[3]], hag, "scen3_bos")
-res4 <- bereken_scenario(lu_lijst[[4]], erosie_lijst[[4]], afstroomgebied, landbouw_lijst[[4]], hag, "scen3_gras")
+res1 <- bereken_scenario(lu_lijst[[1]], erosie_lijst[[1]], afstroomgebied_01, landbouw_lijst[[1]], hag_01, "scen1")
+res2 <- bereken_scenario(lu_lijst[[2]], erosie_lijst[[2]], afstroomgebied_01, landbouw_lijst[[2]], hag_01, "scen2")
+res3 <- bereken_scenario(lu_lijst[[3]], erosie_lijst[[3]], afstroomgebied_01, landbouw_lijst[[3]], hag_01, "scen3_bos")
+res4 <- bereken_scenario(lu_lijst[[4]], erosie_lijst[[4]], afstroomgebied_01, landbouw_lijst[[4]], hag_01, "scen3_gras")
 
 # 5. voeg de resultaten samen op basis van de referentietabel (voor juiste volgorde)
 eindtabel <- ref_tabel %>%
@@ -880,10 +880,13 @@ tabel_perc <- tabel_ton %>%
 
 # 8. plak beide tabellen onder elkaar
 tabel_fin <- bind_rows(tabel_ton, tabel_perc) |> 
-  mutate(case = "herk_mombeek", indicator = "vermeden_erosie", .before = deelindicator)
+  mutate(case = studiegebied, indicator = "vermeden_erosie", .before = deelindicator)
 
 # ======================================================
 # STAP 3: Resultaat checken en wegschrijven naar csv
 # ======================================================
 view(tabel_fin)
 write.csv2(tabel_fin, file.path(result_path, "resultaten_vermeden_erosie.csv"), row.names = FALSE)
+
+```
+

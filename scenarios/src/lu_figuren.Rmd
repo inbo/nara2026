@@ -74,13 +74,13 @@ scen3_bos_kle <- rast(file.path(result_path, "kle_fractie_gecorrigeerd_sc3_bos.t
 scen3_gras_kle <- rast(file.path(result_path, "kle_fractie_gecorrigeerd_sc3_gras.tif"))
 start_kle <- rast(file.path(result_path, "kle_fractie_gecorrigeerd_start.tif"))
 
-scen1_dedrain <- rast(file.path(data_path, "sc1_dedrain_cellen.tif"))
-scen2_dedrain <- rast(file.path(data_path, "sc2_dedrain_cellen.tif"))
-scen3_dedrain <- rast(file.path(data_path, "sc3_dedrain_cellen_25.tif"))
+scen1_dedrain <- rast(file.path(result_path, "sc1_dedrain_cellen.tif"))
+scen2_dedrain <- rast(file.path(result_path, "sc2_dedrain_cellen.tif"))
+scen3_dedrain <- rast(file.path(result_path, "sc3_dedrain_cellen_25.tif"))
 
-scen1_infilt <- rast(file.path(data_path, "sc1_infilt_cellen.tif"))
-scen2_infilt <- rast(file.path(data_path, "sc2_infilt_cellen.tif"))
-scen3_infilt <- rast(file.path(data_path, "sc3_25_infilt_cellen.tif"))
+scen1_infilt <- rast(file.path(result_path, "sc1_infilt_cellen.tif"))
+scen2_infilt <- rast(file.path(result_path, "sc2_infilt_cellen.tif"))
+scen3_infilt <- rast(file.path(result_path, "sc3_25_infilt_cellen.tif"))
 
 gebied <- vect(file.path(data_path, "gebied.shp"))
 
@@ -2399,19 +2399,20 @@ scen3_bos_kle <- rast(file.path(result_path, "kle_fractie_gecorrigeerd_sc3_bos.t
 scen3_gras_kle <- rast(file.path(result_path, "kle_fractie_gecorrigeerd_sc3_gras.tif"))
 start_kle <- rast(file.path(result_path, "kle_fractie_gecorrigeerd_start.tif"))
 
-scen1_dedrain <- rast(file.path(data_path, "sc1_dedrain_cellen.tif"))
-scen2_dedrain <- rast(file.path(data_path, "sc2_dedrain_cellen.tif"))
-scen3_dedrain <- rast(file.path(data_path, "sc3_dedrain_cellen_25.tif"))
+scen1_dedrain <- rast(file.path(result_path, "sc1_dedrain_cellen.tif"))
+scen2_dedrain <- rast(file.path(result_path, "sc2_dedrain_cellen.tif"))
+scen3_dedrain <- rast(file.path(result_path, "sc3_dedrain_cellen_25.tif"))
 
-scen1_infilt <- rast(file.path(data_path, "sc1_infilt_cellen.tif"))
-scen2_infilt <- rast(file.path(data_path, "sc2_infilt_cellen.tif"))
-scen3_infilt <- rast(file.path(data_path, "sc3_25_infilt_cellen.tif"))
+scen1_infilt <- rast(file.path(result_path, "sc1_infilt_cellen.tif"))
+scen2_infilt <- rast(file.path(result_path, "sc2_infilt_cellen.tif"))
+scen3_infilt <- rast(file.path(result_path, "sc3_25_infilt_cellen.tif"))
 
-overstromingsgebied <- rast(file.path(data_path,"overstromingsdiepte_t100_flu_plu.tif"))|> 
-  as.factor() |> 
-  project(start_ecosysteem, method = "bilinear") |> 
-  mask(start_ecosysteem)
-overstromingsgebied <- ifel(is.na(overstromingsgebied), 0, 1)
+scen1_overstroming <- rast(file.path(result_path,"overstromingsdiepte_sc1.tif"))
+scen1_overstroming_01 <- ifel(is.na(scen1_overstroming), 0, 1)
+scen2_overstroming <- rast(file.path(result_path,"overstromingsdiepte_sc2.tif"))
+scen2_overstroming_01 <- ifel(is.na(scen2_overstroming), 0, 1)
+scen3_overstroming <- rast(file.path(result_path,"overstromingsdiepte_sc3.tif"))
+scen3_overstroming_01 <- ifel(is.na(scen3_overstroming), 0, 1)
 
 voedingsgebied <- rast(file.path(data_path,"voedingsgebied_fin.tif"))|> 
   as.factor() 
@@ -2419,13 +2420,19 @@ crs(voedingsgebied) <- "EPSG:31370"
 voedingsgebied <- voedingsgebied |> 
   project(start_ecosysteem, method = "near") |> 
   mask(start_ecosysteem)
-voedingsgebied <- ifel(is.na(voedingsgebied), 0, 1)
+voedingsgebied_01 <- ifel(is.na(voedingsgebied), 0, 1)
 
 afstroomgebied <- rast(file.path(result_path, "afstroomgebied_5m_crs.tif")) |> 
   as.factor() |> 
-  project(ref_raster, method = "near") |> 
-  mask(ref_raster)
-afstroomgebied <- ifel(is.na(afstroomgebied), 0, 1)
+  project(start_ecosysteem, method = "near") |> 
+  mask(start_ecosysteem)
+afstroomgebied_01 <- ifel(is.na(afstroomgebied), 0, 1)
+
+hag <- rast(file.path(data_path,"hag.tif")) |> 
+  as.factor() |> 
+  project(start_ecosysteem, method = "near") |> 
+  mask(start_ecosysteem)
+hag_01 <- ifel(is.na(hag), 0, 1)
 
 bos_droog <- c(400, 401, 402, 403, 404)
 open_natuur_droog <- c(302, 501, 601, 1102, 1103)
@@ -2496,16 +2503,17 @@ lu_lijst <- list(scen1_lu, scen2_lu, scen3_bos_lu, scen3_gras_lu, start_lu)
 kle_lijst <- list(scen1_kle, scen2_kle, scen3_bos_kle, scen3_gras_kle, start_kle)
 inf_lijst <- list(scen1_infilt, scen2_infilt, scen3_infilt, scen3_infilt)
 dedr_lijst <- list(scen1_dedrain, scen2_dedrain, scen3_dedrain, scen3_dedrain)
+overstr_lijst <- list(scen1_overstroming_01, scen2_overstroming_01, scen3_overstroming_01, scen3_overstroming_01)
 
 # 2. referentietabel met gewenste deelindicatoren in de juiste volgorde
 ref_tabel <- data.frame(
   deelindicator = c(
-    "lu_droog_bos", "lu_droog_open", "lu_nat_bos", "lu_nat_open", "lu_nat_urbaan", "lu_kle_afstroom", "lu_kle_rest", "lu_infiltratie_voeding", "lu_infiltratie_rest", "lu_dedrainage_voeding", "lu_dedrainage_rest", "lu_overstroming" 
+    "lu_droog_bos", "lu_droog_open", "lu_nat_bos", "lu_nat_open", "lu_nat_urbaan", "lu_kle_afstroom", "lu_kle_rest", "lu_infiltratie_voeding", "lu_infiltratie_rest", "lu_dedrainage_voeding", "lu_dedrainage_rest", "lu_voeding", "lu_afstroom", "lu_overstroming", "lu_hag" 
   )
 )
 
 # 3. functie voor berekening per scenario in totale waarde (ton DS)
-bereken_scenario <- function(lu_raster, afstroom_raster, voeding_raster, kle_raster, infiltratie_raster, dedrainage_raster, overstroming_raster, naam_kolom) {
+bereken_scenario <- function(lu_raster, afstroom_raster, voeding_raster, hag_raster, kle_raster, infiltratie_raster, dedrainage_raster, overstroming_raster, naam_kolom) {
   
   # A. som per natuurtype (codes 1 t/m 5)
   df_lu <- freq(lu_raster) %>%
@@ -2556,23 +2564,35 @@ bereken_scenario <- function(lu_raster, afstroom_raster, voeding_raster, kle_ras
     mutate(waarde = waarde/100)  %>% 
     select(deelindicator, waarde)
   
-  # E. som overstromingsgebied
-  overstr <- global(overstroming_raster, fun = "sum", na.rm = TRUE)$sum/100
-  df_overstr <- data.frame(deelindicator = "lu_overstroming", waarde = overstr)
+  # E. som voedingsgebied
+  opp_voeding <- global(voeding_raster, fun = "sum", na.rm = TRUE)$sum/100
+  df_voeding <- data.frame(deelindicator = "lu_voeding", waarde = opp_voeding)
+  
+  # F. som afstroomgebied
+  opp_afstroom <- global(afstroom_raster, fun = "sum", na.rm = TRUE)$sum/100
+  df_afstroom <- data.frame(deelindicator = "lu_afstroom", waarde = opp_afstroom)
+  
+  # G. som overstromingsgebied
+  opp_overstr <- global(overstroming_raster, fun = "sum", na.rm = TRUE)$sum/100
+  df_overstr <- data.frame(deelindicator = "lu_overstroming", waarde = opp_overstr)
+  
+  # F. som HAG
+  opp_hag <- global(hag_raster, fun = "sum", na.rm = TRUE)$sum/100
+  df_hag <- data.frame(deelindicator = "lu_hag", waarde = opp_hag)
   
   # F. combineer alles voor dit scenario en geef de kolom de juiste naam
-  res_scenario <- bind_rows(df_lu, df_kle, df_inf, df_dedr, df_overstr)
+  res_scenario <- bind_rows(df_lu, df_kle, df_inf, df_dedr, df_voeding, df_afstroom, df_overstr, df_hag)
   colnames(res_scenario)[2] <- naam_kolom
   
   return(res_scenario)
 }
 
 # 4. voer de berekening uit voor elk scenario
-res1 <- bereken_scenario(lu_lijst[[1]], afstroomgebied, voedingsgebied, kle_lijst[[1]], inf_lijst[[1]], dedr_lijst[[1]], overstromingsgebied, "scen1")
-res2 <- bereken_scenario(lu_lijst[[2]], afstroomgebied, voedingsgebied, kle_lijst[[2]], inf_lijst[[2]], dedr_lijst[[2]], overstromingsgebied, "scen2")
-res3 <- bereken_scenario(lu_lijst[[3]], afstroomgebied, voedingsgebied, kle_lijst[[3]], inf_lijst[[3]], dedr_lijst[[3]], overstromingsgebied, "scen3_bos")
-res4 <- bereken_scenario(lu_lijst[[4]], afstroomgebied, voedingsgebied, kle_lijst[[4]], inf_lijst[[4]], dedr_lijst[[4]], overstromingsgebied, "scen3_gras")
-res5 <- bereken_scenario(lu_lijst[[5]], afstroomgebied, voedingsgebied, kle_lijst[[5]], inf_lijst[[4]], dedr_lijst[[4]], overstromingsgebied, "start")
+res1 <- bereken_scenario(lu_lijst[[1]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[1]], inf_lijst[[1]], dedr_lijst[[1]], overstr_lijst[1], "scen1")
+res2 <- bereken_scenario(lu_lijst[[2]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[2]], inf_lijst[[2]], dedr_lijst[[2]], overstr_lijst[2], "scen2")
+res3 <- bereken_scenario(lu_lijst[[3]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[3]], inf_lijst[[3]], dedr_lijst[[3]], overstr_lijst[3], "scen3_bos")
+res4 <- bereken_scenario(lu_lijst[[4]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[4]], inf_lijst[[4]], dedr_lijst[[4]], overstr_lijst[4], "scen3_gras")
+res5 <- bereken_scenario(lu_lijst[[5]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[5]], inf_lijst[[4]], dedr_lijst[[4]], overstr_lijst[4], "ref")
 
 # 5. voeg de resultaten samen op basis van de referentietabel (voor juiste volgorde)
 eindtabel <- ref_tabel %>%
@@ -2597,7 +2617,10 @@ tabel_ha <- eindtabel %>%
                             "lu_infiltratie_rest" = "lu_infiltratie",
                             "lu_dedrainage_voeding" = "lu_dedrainage",
                             "lu_dedrainage_rest" = "lu_dedrainage",
-                            "lu_overstroming" = "lu_overstroming"), 
+                            "lu_voeding" = "lu_voeding",
+                            "lu_afstroom" = "lu_afstroom",
+                            "lu_overstroming" = "lu_overstroming",
+                            "lu_hag" = "lu_hag"), 
          .before = deelindicator)
 
 # 7. maak een tweede tabel waarin alle scenariokolommen worden omgerekend naar %
@@ -2612,7 +2635,7 @@ tabel_perc <- tabel_ha %>%
 
 # 8. plak beide tabellen onder elkaar
 tabel_fin <- bind_rows(tabel_ha, tabel_perc) |> 
-  mutate(case = "herk_mombeek", .before = indicator)|> 
+  mutate(case = studiegebied, .before = indicator)|> 
   select(-c(start))
 
 # ======================================================
