@@ -44,7 +44,7 @@ De volgende datasets worden gebruikt:
 
 ```{r bestanden_folders}
 
-studiegebied <- "herk_mombeek"
+studiegebied <- "dommel"
 
 # In welke folders zitten de data?
 
@@ -1729,8 +1729,7 @@ ggsave(
   bg = "white" # voor een witte achtergrond, anders transparant
 )
 
-# ---Scenario 3 kaart-------
-# zelfde voor bos en gras
+# ---Scenario 3 bos kaart-------
 scen3_kaart_bos <- scen3_bos_bos + scen3_bos_open + scen3_bos_bos_nat + scen3_bos_open_nat + 
   scen3_bos_urbaan 
 scen3_kaart_bos <- ifel(scen3_kaart_bos == 0, NA, scen3_kaart_bos) |> 
@@ -1829,7 +1828,115 @@ print(p)
 # Opslaan met vaste breedte en hoogte
 
 ggsave(
-  filename = file.path(result_path, "scen3_maatregelen.png"),
+  filename = file.path(result_path, "scen3_bos_maatregelen.png"),
+  plot = p,
+  width = 7,
+  height = 7, 
+  units = "cm",
+  dpi = 300,
+  scaling = 0.6, # om labels te verkleinen,
+  bg = "white" # voor een witte achtergrond, anders transparant
+)
+# ---Scenario 3 gras kaart-------
+scen3_kaart_gras <- scen3_gras_bos + scen3_gras_open + scen3_gras_bos_nat + scen3_gras_open_nat + 
+  scen3_gras_urbaan 
+scen3_kaart_gras <- ifel(scen3_kaart_gras == 0, NA, scen3_kaart_gras) |> 
+  as.factor()
+
+# Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
+# type toevoegen voor legende
+scen3_infilt_vect <- as.polygons(scen3_infilt) 
+scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
+scen3_infilt_vect$type <- "infiltratie"
+scen3_dedrain_vect$type <- "dedrainage"
+
+p <- ggplot() +
+  # Basislaag = nieuwe natuurraster
+  geom_spatraster(data = scen3_kaart_gras) +
+  scale_fill_manual(
+    values = c("1" = inbo_groen, 
+               "2" = inbo_steun_blauw, 
+               "3" = inbo_rood 
+               ),
+    labels = c("1" = "droge natuur", 
+               "2" = "natte natuur",
+               "3" = "urbaan groen"),
+    na.translate = FALSE # Verberg NA waarden
+  ) +
+  
+  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
+  geom_sf_pattern(
+    data = scen3_infilt_vect,
+    aes(pattern_type = type),    # Koppeling voor de legende
+    pattern = "stripe",          # Streepjespatroon
+    pattern_color = inbo_oranje,   # Kleur van de lijnen 
+    pattern_fill = inbo_oranje,
+    pattern_alpha = 0.7,
+    pattern_angle = 45,          # Schuine hoek
+    pattern_density = 0.01,       # Dichtheid van de lijnen
+    pattern_spacing = 0.01,      # Afstand tussen lijnen
+    fill = NA,                   # Geen achtergrondvulling
+    color = NA,           # Randkleur
+    linewidth = 0.005
+  ) +
+  
+  # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
+  geom_sf_pattern(
+    data = scen3_dedrain_vect,
+    aes(pattern_type = type),    # Koppeling voor de legende
+    pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
+    pattern_color = inbo_grijs,  
+    pattern_fill = inbo_grijs,
+   #pattern_alpha = 0.9,
+    pattern_angle = 315,
+    pattern_density = 0.01,
+    pattern_spacing = 0.01,
+    fill = inbo_grijs,
+    color = NA,
+    alpha = 0.3,
+    linewidth = 0.005
+  ) +
+  # --- Handmatige Schaal voor de Patronen-legende ---
+  scale_pattern_type_manual(
+    values = c("infiltratie", "dedrainage")
+  ) +
+  # Icoontjes in de legende zelfverkleinen
+  guides(
+    fill = guide_legend(
+      keywidth = unit(0.4, "cm"),   # Breedte van de kleurenvakjes
+      keyheight = unit(0.4, "cm"),  # Hoogte van de kleurenvakjes
+      order = 1,                   # Staat bovenaan
+      nrow = 1,                    # Optioneel: verdeel over 2 rijen (als onderaan)
+      byrow = TRUE
+    ),
+    pattern_type = guide_legend(
+      keywidth = unit(0.4, "cm"),   
+      keyheight = unit(0.4, "cm"),
+      order = 2,
+      nrow = 1
+    )
+  ) +
+  
+  # --- Lay-out & Legende instellingen ---
+  theme_inbo() +
+  theme_void() + # zonder horizontale of verticale lijnen, zonder xy-coördinaten
+  theme(
+    legend.position = "bottom",          # "right" als legende rechts
+    legend.box = "vertical",            # stapelt de 2 legendes
+    legend.direction = "vertical",
+    legend.text = element_text(size = 7),
+    legend.spacing.x = unit(0.2, "cm"),
+    legend.spacing.y = unit(0.1, "cm"),
+    legend.margin = margin(t = 2, b = 2),
+    legend.title = element_blank(),
+  ) 
+print(p)
+
+
+# Opslaan met vaste breedte en hoogte
+
+ggsave(
+  filename = file.path(result_path, "scen3_gras_maatregelen.png"),
   plot = p,
   width = 7,
   height = 7, 
@@ -2310,8 +2417,7 @@ ggsave(
   bg = "white" # voor een witte achtergrond, anders transparant
 )
 
-# ---Scenario 3 kaart-------
-# zelfde voor bos en gras
+# ---Scenario 3 bos kaart-------
 scen3_kaart_bos <- scen3_bos_bos + scen3_bos_open + scen3_bos_bos_nat + scen3_bos_open_nat + 
   scen3_bos_urbaan 
 scen3_kaart_bos <- ifel(scen3_kaart_bos == 0, NA, scen3_kaart_bos) |> 
@@ -2369,7 +2475,348 @@ print(p)
 # Opslaan met vaste breedte en hoogte
 
 ggsave(
-  filename = file.path(result_path, "scen3_maatregelen_natuur.png"),
+  filename = file.path(result_path, "scen3_bos_maatregelen_natuur.png"),
+  plot = p,
+  width = 7,
+  height = 7, 
+  units = "cm",
+  dpi = 300,
+  scaling = 0.7, # om labels te verkleinen,
+  bg = "white" # voor een witte achtergrond, anders transparant
+)
+
+# ---Scenario 3 gras kaart-------
+scen3_kaart_gras <- scen3_gras_bos + scen3_gras_open + scen3_gras_bos_nat + scen3_gras_open_nat + 
+  scen3_gras_urbaan 
+scen3_kaart_gras <- ifel(scen3_kaart_gras == 0, NA, scen3_kaart_gras) |> 
+  as.factor()
+
+p <- ggplot() +
+  # Basislaag = nieuwe natuurraster
+  geom_spatraster(data = scen3_kaart_gras) +
+  scale_fill_manual(
+    values = c("1" = inbo_steun_geelgroen, 
+               "2" = inbo_steun_blauw, 
+               "3" = inbo_rood 
+               ),
+    labels = c("1" = "droge natuur", 
+               "2" = "natte natuur",
+               "3" = "urbaan groen"),
+    na.translate = FALSE # Verberg NA waarden
+  ) +
+  
+ # rand van het studiegebied
+  geom_spatvector(
+    data = gebied,      
+    fill = NA,              
+    color = inbo_grijs,           
+    linewidth = 0.3,           
+    linetype = "solid"         
+  ) +
+  
+  # Icoontjes in de legende zelf verkleinen
+  guides(
+    fill = guide_legend(
+      keywidth = unit(0.4, "cm"),   # Breedte van de kleurenvakjes
+      keyheight = unit(0.4, "cm"), # Hoogte van de kleurenvakjes
+      order = 1,                   # Staat bovenaan
+      nrow = 1,                    # Optioneel: verdeel over 2 rijen (als onderaan)
+      byrow = TRUE
+    )
+  ) +
+  
+  # --- Lay-out & Legende instellingen ---
+  theme_inbo() +
+  theme_void() + # zonder horizontale en verticale lijnen en XY-coördinaten
+  theme(
+    legend.position = "bottom",          # "right" als legende rechts
+    legend.direction = "vertical",      
+    legend.text = element_text(size = 7),
+    legend.spacing.x = unit(0.2, "cm"),
+    legend.spacing.y = unit(0.1, "cm"),
+    legend.margin = margin(t = 2, b = 2),
+    legend.title = element_blank()
+  ) 
+print(p)
+
+
+# Opslaan met vaste breedte en hoogte
+
+ggsave(
+  filename = file.path(result_path, "scen3_gras_maatregelen_natuur.png"),
+  plot = p,
+  width = 7,
+  height = 7, 
+  units = "cm",
+  dpi = 300,
+  scaling = 0.7, # om labels te verkleinen,
+  bg = "white" # voor een witte achtergrond, anders transparant
+)
+```
+
+```{r kaart kle}
+
+# ---Scenario 1 kaart-------
+# Juiste naam van de rasterlaag gebruiken (standaard de eerste laag)
+scen1_kle_kaart <- ifel(scen1_kle == 0, NA, scen1_kle) 
+laag_naam <- names(scen1_kle_kaart)[1]
+
+p <- ggplot() +
+  geom_spatraster(data = scen1_kle_kaart, aes(fill = .data[[laag_naam]])) +
+  
+  # Kleurenschaal van wit naar donkerrood, afgetopt op 0.20
+  scale_fill_gradient(
+    low = "#ffffff",       # wit
+    high = "#a50f15",      # donkerrood
+    limits = c(0, 0.20),   # van 0 tot 0.20
+    oob = scales::squish,  # waarden > 0.20 krijgen de kleur van 0.20
+    na.value = "transparent", # NA-waarden doorzichtig
+    breaks = c(0, 0.20),
+    labels = c("0%", "> = 20% KLE"),
+    name = NULL
+  ) +
+  
+ # rand van het studiegebied
+  geom_spatvector(
+    data = gebied,      
+    fill = NA,              
+    color = inbo_grijs,           
+    linewidth = 0.3,           
+    linetype = "solid"         
+  ) +
+  
+  # Icoontjes in de legende zelf verkleinen
+  guides(
+    fill = guide_colorbar(
+      barwidth = unit(1.5, "cm"),   # Maakt er een brede, duidelijke gradiëntbalk van
+      barheight = unit(0.4, "cm"),  # Hoogte van de balk
+      ticks = FALSE,                # Geen streepjes op de balk
+      title.hjust = 0.5             # Titel gecentreerd
+    )
+  ) +
+  
+  # --- Lay-out & Legende instellingen ---
+  theme_inbo() +
+  theme_void() + # zonder horizontale en verticale lijnen en XY-coördinaten
+  theme(
+    legend.position = "bottom",          # "right" als legende rechts
+    legend.direction = "horizontal",      
+    legend.text = element_text(size = 7),
+    legend.spacing.x = unit(0.2, "cm"),
+    legend.spacing.y = unit(0.1, "cm"),
+    legend.margin = margin(t = 2, b = 2),
+    legend.title = element_blank()
+  ) 
+print(p)
+
+# Opslaan met vaste breedte en hoogte
+
+ggsave(
+  filename = file.path(result_path, "scen1_kle_kaart.png"),
+  plot = p,
+  width = 7,
+  height = 7, 
+  units = "cm",
+  dpi = 300,
+  scaling = 0.7, # om labels te verkleinen,
+  bg = "white" # voor een witte achtergrond, anders transparant
+)
+
+# ---Scenario 2 kaart-------
+
+# Juiste naam van de rasterlaag gebruiken (standaard de eerste laag)
+scen2_kle_kaart <- ifel(scen2_kle == 0, NA, scen2_kle)
+
+laag_naam <- names(scen2_kle_kaart)[1]
+
+p <- ggplot() +
+  geom_spatraster(data = scen2_kle_kaart, aes(fill = .data[[laag_naam]])) +
+  
+  # Kleurenschaal van wit naar donkerrood, afgetopt op 0.20
+  scale_fill_gradient(
+    low = "#ffffff",       # wit
+    high = "#a50f15",      # donkerrood
+    limits = c(0, 0.20),   # van 0 tot 0.20
+    oob = scales::squish,  # waarden > 0.20 krijgen de kleur van 0.20
+    na.value = "transparent", # NA-waarden doorzichtig
+    breaks = c(0, 0.20),
+    labels = c("0%", "> = 20% KLE"),
+    name = NULL
+  ) +
+  
+ # rand van het studiegebied
+  geom_spatvector(
+    data = gebied,      
+    fill = NA,              
+    color = inbo_grijs,           
+    linewidth = 0.3,           
+    linetype = "solid"         
+  ) +
+  
+  # Icoontjes in de legende zelf verkleinen
+  guides(
+    fill = guide_colorbar(
+      barwidth = unit(1.5, "cm"),   # Maakt er een brede, duidelijke gradiëntbalk van
+      barheight = unit(0.4, "cm"),  # Hoogte van de balk
+      ticks = FALSE,                # Geen streepjes op de balk
+      title.hjust = 0.5             # Titel gecentreerd
+    )
+  ) +
+  
+  # --- Lay-out & Legende instellingen ---
+  theme_inbo() +
+  theme_void() + # zonder horizontale en verticale lijnen en XY-coördinaten
+  theme(
+    legend.position = "bottom",          # "right" als legende rechts
+    legend.direction = "horizontal",      
+    legend.text = element_text(size = 7),
+    legend.spacing.x = unit(0.2, "cm"),
+    legend.spacing.y = unit(0.1, "cm"),
+    legend.margin = margin(t = 2, b = 2),
+    legend.title = element_blank()
+  ) 
+print(p)
+
+# Opslaan met vaste breedte en hoogte
+
+ggsave(
+  filename = file.path(result_path, "scen2_kle_kaart.png"),
+  plot = p,
+  width = 7,
+  height = 7, 
+  units = "cm",
+  dpi = 300,
+  scaling = 0.7, # om labels te verkleinen,
+  bg = "white" # voor een witte achtergrond, anders transparant
+)
+
+# ---Scenario 3 bos kaart-------
+
+# Juiste naam van de rasterlaag gebruiken (standaard de eerste laag)
+scen3_bos_kle_kaart <- ifel(scen3_bos_kle == 0, NA, scen3_bos_kle)
+
+laag_naam <- names(scen3_bos_kle_kaart)[1]
+
+p <- ggplot() +
+  geom_spatraster(data = scen3_bos_kle_kaart, aes(fill = .data[[laag_naam]])) +
+  
+  # Kleurenschaal van wit naar donkerrood, afgetopt op 0.20
+  scale_fill_gradient(
+    low = "#ffffff",       # wit
+    high = "#a50f15",      # donkerrood
+    limits = c(0, 0.20),   # van 0 tot 0.20
+    oob = scales::squish,  # waarden > 0.20 krijgen de kleur van 0.20
+    na.value = "transparent", # NA-waarden doorzichtig
+    breaks = c(0, 0.20),
+    labels = c("0%", "> = 20% KLE"),
+    name = NULL
+  ) +
+  
+ # rand van het studiegebied
+  geom_spatvector(
+    data = gebied,      
+    fill = NA,              
+    color = inbo_grijs,           
+    linewidth = 0.3,           
+    linetype = "solid"         
+  ) +
+  
+  # Icoontjes in de legende zelf verkleinen
+  guides(
+    fill = guide_colorbar(
+      barwidth = unit(1.5, "cm"),   # Maakt er een brede, duidelijke gradiëntbalk van
+      barheight = unit(0.4, "cm"),  # Hoogte van de balk
+      ticks = FALSE,                # Geen streepjes op de balk
+      title.hjust = 0.5             # Titel gecentreerd
+    )
+  ) +
+  
+  # --- Lay-out & Legende instellingen ---
+  theme_inbo() +
+  theme_void() + # zonder horizontale en verticale lijnen en XY-coördinaten
+  theme(
+    legend.position = "bottom",          # "right" als legende rechts
+    legend.direction = "horizontal",      
+    legend.text = element_text(size = 7),
+    legend.spacing.x = unit(0.2, "cm"),
+    legend.spacing.y = unit(0.1, "cm"),
+    legend.margin = margin(t = 2, b = 2),
+    legend.title = element_blank()
+  ) 
+print(p)
+
+# Opslaan met vaste breedte en hoogte
+
+ggsave(
+  filename = file.path(result_path, "scen3_bos_kle_kaart.png"),
+  plot = p,
+  width = 7,
+  height = 7, 
+  units = "cm",
+  dpi = 300,
+  scaling = 0.7, # om labels te verkleinen,
+  bg = "white" # voor een witte achtergrond, anders transparant
+)
+
+# ---Scenario 3 gras kaart-------
+
+# Juiste naam van de rasterlaag gebruiken (standaard de eerste laag)
+scen3_gras_kle_kaart <- ifel(scen3_gras_kle == 0, NA, scen3_gras_kle)
+
+laag_naam <- names(scen3_gras_kle_kaart)[1]
+
+p <- ggplot() +
+  geom_spatraster(data = scen3_gras_kle_kaart, aes(fill = .data[[laag_naam]])) +
+  
+  # Kleurenschaal van wit naar donkerrood, afgetopt op 0.20
+  scale_fill_gradient(
+    low = "#ffffff",       # wit
+    high = "#a50f15",      # donkerrood
+    limits = c(0, 0.20),   # van 0 tot 0.20
+    oob = scales::squish,  # waarden > 0.20 krijgen de kleur van 0.20
+    na.value = "transparent", # NA-waarden doorzichtig
+    breaks = c(0, 0.20),
+    labels = c("0%", "> = 20% KLE"),
+    name = NULL
+  ) +
+  
+ # rand van het studiegebied
+  geom_spatvector(
+    data = gebied,      
+    fill = NA,              
+    color = inbo_grijs,           
+    linewidth = 0.3,           
+    linetype = "solid"         
+  ) +
+  
+  # Icoontjes in de legende zelf verkleinen
+  guides(
+    fill = guide_colorbar(
+      barwidth = unit(1.5, "cm"),   # Maakt er een brede, duidelijke gradiëntbalk van
+      barheight = unit(0.4, "cm"),  # Hoogte van de balk
+      ticks = FALSE,                # Geen streepjes op de balk
+      title.hjust = 0.5             # Titel gecentreerd
+    )
+  ) +
+  
+  # --- Lay-out & Legende instellingen ---
+  theme_inbo() +
+  theme_void() + # zonder horizontale en verticale lijnen en XY-coördinaten
+  theme(
+    legend.position = "bottom",          # "right" als legende rechts
+    legend.direction = "horizontal",      
+    legend.text = element_text(size = 7),
+    legend.spacing.x = unit(0.2, "cm"),
+    legend.spacing.y = unit(0.1, "cm"),
+    legend.margin = margin(t = 2, b = 2),
+    legend.title = element_blank()
+  ) 
+print(p)
+
+# Opslaan met vaste breedte en hoogte
+
+ggsave(
+  filename = file.path(result_path, "scen3_gras_kle_kaart.png"),
   plot = p,
   width = 7,
   height = 7, 
@@ -2382,7 +2829,7 @@ ggsave(
 
 # 3. Overzichtstabel
 
-```{r erosie tabel, echo = FALSE, warning = FALSE, message = FALSE}
+```{r lu tabel, echo = FALSE, warning = FALSE, message = FALSE}
 
 # ==========================================
 # STAP 1: Resultaten inladen
@@ -2414,7 +2861,7 @@ scen2_overstroming_01 <- ifel(is.na(scen2_overstroming), 0, 1)
 scen3_overstroming <- rast(file.path(result_path,"overstromingsdiepte_sc3.tif"))
 scen3_overstroming_01 <- ifel(is.na(scen3_overstroming), 0, 1)
 
-voedingsgebied <- rast(file.path(data_path,"voedingsgebied_fin.tif"))|> 
+voedingsgebied <- rast(file.path(result_path,"voedingsgebied_combi.tif")) |> 
   as.factor() 
 crs(voedingsgebied) <- "EPSG:31370"
 voedingsgebied <- voedingsgebied |> 
@@ -2440,35 +2887,36 @@ groen_urbaan <- c(103, 104)
 bos_nat <- c(410, 420)
 open_natuur_nat <- c(320, 701, 702, 901, 902)
 
-start_bos <- ifel(start_lu %in% bos_droog & start_kle == 0, 1, 0)
-scen1_bos <- ifel(scen1_lu %in% bos_droog & scen1_kle == 0 & start_bos == 0, 1, 0)
-scen2_bos <- ifel(scen2_lu %in% bos_droog & scen2_kle == 0 & start_bos == 0, 1, 0)
-scen3_bos_bos <- ifel(scen3_bos_lu %in% bos_droog & scen3_bos_kle == 0 & start_bos == 0, 1, 0)
-scen3_gras_bos <- ifel(scen3_gras_lu %in% bos_droog & scen3_gras_kle == 0 & start_bos == 0, 1, 0)
+start_bos <- ifel(start_ecosysteem %in% bos_droog & start_kle == 0, 1, 0)
+scen1_bos <- ifel(scen1 %in% bos_droog & scen1_kle == 0 & start_bos == 0, 1, 0)
+scen2_bos <- ifel(scen2 %in% bos_droog & scen2_kle == 0 & start_bos == 0, 1, 0)
+scen3_bos_bos <- ifel(scen3_bos %in% bos_droog & scen3_bos_kle == 0 & start_bos == 0, 1, 0)
+scen3_gras_bos <- ifel(scen3_gras %in% bos_droog & scen3_gras_kle == 0 & start_bos == 0, 1, 0)
 
-start_open <- ifel(start_lu %in% open_natuur_droog & start_kle == 0, 2, 0)
-scen1_open <- ifel(scen1_lu %in% open_natuur_droog & scen1_kle == 0 & start_open == 0, 2, 0)
-scen2_open <- ifel(scen2_lu %in% open_natuur_droog & scen2_kle == 0 & start_open == 0, 2, 0)
-scen3_bos_open <- ifel(scen3_bos_lu %in% open_natuur_droog & scen3_bos_kle == 0 & start_open == 0, 2, 0)
-scen3_gras_open <- ifel(scen3_gras_lu %in% open_natuur_droog & scen3_gras_kle == 0 & start_open == 0, 2, 0)
+start_open <- ifel(start_ecosysteem %in% open_natuur_droog & start_kle == 0, 2, 0)
+scen1_open <- ifel(scen1 %in% open_natuur_droog & scen1_kle == 0 & start_open == 0, 2, 0)
+scen2_open <- ifel(scen2 %in% open_natuur_droog & scen2_kle == 0 & start_open == 0, 2, 0)
+scen3_bos_open <- ifel(scen3_bos %in% open_natuur_droog & scen3_bos_kle == 0 & start_open == 0, 2, 0)
+scen3_gras_open <- ifel(scen3_gras %in% open_natuur_droog & scen3_gras_kle == 0 & start_open == 0, 2, 0)
 
-start_bos_nat <- ifel(start_lu %in% bos_nat & start_kle == 0, 3, 0)
-scen1_bos_nat <- ifel(scen1_lu %in% bos_nat & scen1_kle == 0 & start_bos_nat == 0, 3, 0)
-scen2_bos_nat <- ifel(scen2_lu %in% bos_nat & scen2_kle == 0 & start_bos_nat == 0, 3, 0)
-scen3_bos_bos_nat <- ifel(scen3_bos_lu %in% bos_nat & scen3_bos_kle == 0 & start_bos_nat == 0, 3, 0)
-scen3_gras_bos_nat <- ifel(scen3_gras_lu %in% bos_nat & scen3_gras_kle == 0 & start_bos_nat == 0, 3, 0)
+start_bos_nat <- ifel(start_ecosysteem %in% bos_nat & start_kle == 0, 3, 0)
+scen1_bos_nat <- ifel(scen1 %in% bos_nat & scen1_kle == 0 & start_bos_nat == 0, 3, 0)
+scen2_bos_nat <- ifel(scen2 %in% bos_nat & scen2_kle == 0 & start_bos_nat == 0, 3, 0)
+scen3_bos_bos_nat <- ifel(scen3_bos %in% bos_nat & scen3_bos_kle == 0 & start_bos_nat == 0, 3, 0)
+scen3_gras_bos_nat <- ifel(scen3_gras %in% bos_nat & scen3_gras_kle == 0 & start_bos_nat == 0, 3, 0)
 
-start_open_nat <- ifel(start_lu %in% open_natuur_nat & start_kle == 0, 4, 0)
-scen1_open_nat <- ifel(scen1_lu %in% open_natuur_nat & scen1_kle == 0 & start_open_nat == 0, 4, 0)
-scen2_open_nat <- ifel(scen2_lu %in% open_natuur_nat & scen2_kle == 0 & start_open_nat == 0, 4, 0)
-scen3_bos_open_nat <- ifel(scen3_bos_lu %in% open_natuur_nat & scen3_bos_kle == 0 & start_open_nat == 0, 4, 0)
-scen3_gras_open_nat <- ifel(scen3_gras_lu %in% open_natuur_nat & scen3_gras_kle == 0 & start_open_nat == 0, 4, 0)
+start_open_nat <- ifel(start_ecosysteem %in% open_natuur_nat & start_kle == 0, 4, 0)
+scen1_open_nat <- ifel(scen1 %in% open_natuur_nat & scen1_kle == 0 & start_open_nat == 0, 4, 0)
+scen2_open_nat <- ifel(scen2 %in% open_natuur_nat & scen2_kle == 0 & start_open_nat == 0, 4, 0)
+scen3_bos_open_nat <- ifel(scen3_bos %in% open_natuur_nat & scen3_bos_kle == 0 & start_open_nat == 0, 4, 0)
+scen3_gras_open_nat <- ifel(scen3_gras %in% open_natuur_nat & scen3_gras_kle == 0 & start_open_nat == 0, 4, 0)
 
-start_urbaan <- ifel(start_lu %in% groen_urbaan, 5, 0)
-scen1_urbaan <- ifel(scen1_lu %in% groen_urbaan & start_urbaan == 0, 5, 0)
-scen2_urbaan <- ifel(scen2_lu %in% groen_urbaan & start_urbaan == 0, 5, 0)
-scen3_bos_urbaan <- ifel(scen3_bos_lu %in% groen_urbaan & start_urbaan == 0, 5, 0)
-scen3_gras_urbaan <- ifel(scen3_gras_lu %in% groen_urbaan & start_urbaan == 0, 5, 0)
+start_urbaan <- ifel(start_ecosysteem %in% groen_urbaan, 5, 0)
+scen1_urbaan <- ifel(scen1 %in% groen_urbaan & start_urbaan == 0, 5, 0)
+scen2_urbaan <- ifel(scen2 %in% groen_urbaan & start_urbaan == 0, 5, 0)
+scen3_bos_urbaan <- ifel(scen3_bos %in% groen_urbaan & start_urbaan == 0, 5, 0)
+scen3_gras_urbaan <- ifel(scen3_gras %in% groen_urbaan & start_urbaan == 0, 5, 0)
+
 
 scen1_lu <- scen1_bos + scen1_open + scen1_bos_nat + scen1_open_nat + 
   scen1_urbaan 
@@ -2576,11 +3024,11 @@ bereken_scenario <- function(lu_raster, afstroom_raster, voeding_raster, hag_ras
   opp_overstr <- global(overstroming_raster, fun = "sum", na.rm = TRUE)$sum/100
   df_overstr <- data.frame(deelindicator = "lu_overstroming", waarde = opp_overstr)
   
-  # F. som HAG
+  # H. som HAG
   opp_hag <- global(hag_raster, fun = "sum", na.rm = TRUE)$sum/100
   df_hag <- data.frame(deelindicator = "lu_hag", waarde = opp_hag)
   
-  # F. combineer alles voor dit scenario en geef de kolom de juiste naam
+  # I. combineer alles voor dit scenario en geef de kolom de juiste naam
   res_scenario <- bind_rows(df_lu, df_kle, df_inf, df_dedr, df_voeding, df_afstroom, df_overstr, df_hag)
   colnames(res_scenario)[2] <- naam_kolom
   
@@ -2588,11 +3036,11 @@ bereken_scenario <- function(lu_raster, afstroom_raster, voeding_raster, hag_ras
 }
 
 # 4. voer de berekening uit voor elk scenario
-res1 <- bereken_scenario(lu_lijst[[1]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[1]], inf_lijst[[1]], dedr_lijst[[1]], overstr_lijst[1], "scen1")
-res2 <- bereken_scenario(lu_lijst[[2]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[2]], inf_lijst[[2]], dedr_lijst[[2]], overstr_lijst[2], "scen2")
-res3 <- bereken_scenario(lu_lijst[[3]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[3]], inf_lijst[[3]], dedr_lijst[[3]], overstr_lijst[3], "scen3_bos")
-res4 <- bereken_scenario(lu_lijst[[4]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[4]], inf_lijst[[4]], dedr_lijst[[4]], overstr_lijst[4], "scen3_gras")
-res5 <- bereken_scenario(lu_lijst[[5]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[5]], inf_lijst[[4]], dedr_lijst[[4]], overstr_lijst[4], "ref")
+res1 <- bereken_scenario(lu_lijst[[1]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[1]], inf_lijst[[1]], dedr_lijst[[1]], overstr_lijst[[1]], "scen1")
+res2 <- bereken_scenario(lu_lijst[[2]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[2]], inf_lijst[[2]], dedr_lijst[[2]], overstr_lijst[[2]], "scen2")
+res3 <- bereken_scenario(lu_lijst[[3]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[3]], inf_lijst[[3]], dedr_lijst[[3]], overstr_lijst[[3]], "scen3_bos")
+res4 <- bereken_scenario(lu_lijst[[4]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[4]], inf_lijst[[4]], dedr_lijst[[4]], overstr_lijst[[4]], "scen3_gras")
+res5 <- bereken_scenario(lu_lijst[[5]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[5]], inf_lijst[[4]], dedr_lijst[[4]], overstr_lijst[[4]], "ref")
 
 # 5. voeg de resultaten samen op basis van de referentietabel (voor juiste volgorde)
 eindtabel <- ref_tabel %>%
@@ -2625,7 +3073,7 @@ tabel_ha <- eindtabel %>%
 
 # 7. maak een tweede tabel waarin alle scenariokolommen worden omgerekend naar %
 tabel_perc <- tabel_ha %>%
-  mutate(ref = sum(start, na.rm = TRUE), .by = indicator) |> 
+  mutate(ref = sum(ref, na.rm = TRUE), .by = indicator) |> 
   mutate(
     eenh = "perc_ref",
     across(c(scen1, scen2, scen3_bos, scen3_gras), ~ (.x / ref) * 100), .after = deelindicator
@@ -2635,11 +3083,11 @@ tabel_perc <- tabel_ha %>%
 
 # 8. plak beide tabellen onder elkaar
 tabel_fin <- bind_rows(tabel_ha, tabel_perc) |> 
-  mutate(case = studiegebied, .before = indicator)|> 
-  select(-c(start))
+  mutate(case = studiegebied, .before = indicator)
 
 # ======================================================
 # STAP 3: Resultaat checken en wegschrijven naar csv
 # ======================================================
 view(tabel_fin)
 write.csv2(tabel_fin, file.path(result_path, "resultaten_lu.csv"), row.names = FALSE)
+```
