@@ -6,6 +6,7 @@ output: html_document
 editor_options: 
   chunk_output_type: console
 ---
+
 ```{r packages, include = FALSE}
 library(tidyverse)
 library(here)
@@ -39,12 +40,12 @@ De data zitten in een map "data" onder de folder van het `studiegebied` (rivierb
 De volgende datasets worden gebruikt:
 
 - gebied.shp -\> polygoon van het gebied (zonder buffer)
-- scen..._ecosysteem_finaal.tif -\> resultaat van het compilatiescript dat alle maatregelen per scenario een plaats geeft
+- scen...\_ecosysteem_finaal.tif -\> resultaat van het compilatiescript dat alle maatregelen per scenario een plaats geeft
 - ecosysteem_2022_upd.tif -\> ecosysteemkaart van het gebied (FLEA) met een update voor natte natuurklassen en andere klassen nodig voor de scenarioberekeningen
 
 ```{r bestanden_folders}
 
-studiegebied <- "dommel"
+studiegebied <- "rivierbeek"
 
 # In welke folders zitten de data?
 
@@ -56,7 +57,7 @@ result_path <- str_c("C:/R/NARA2026/scenarios/", studiegebied, "/resultaten")
 
 ```
 
-# 2. Figuren
+## 2. Figuren
 
 ```{r figuurdata laden}
 # ==========================================
@@ -89,8 +90,13 @@ open_natuur_droog <- c(302, 501, 601, 1102, 1103)
 groen_urbaan <- c(103, 104)
 bos_nat <- c(410, 420)
 open_natuur_nat <- c(320, 701, 702, 901, 902)
+
+natuur <- c(103, 104, 302, 320, 400, 401, 402, 403, 404, 410, 420, 501, 601, 701, 702, 901, 902, 1102, 1103)
+natuur_droog <- c(302, 400, 401, 402, 403, 404, 501, 601, 1102, 1103)
+natuur_nat <- c(320, 410, 420, 701, 702, 901, 902)
 ```
 
+### 2.2 Droog bos
 ```{r figuur bos droog}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -103,8 +109,8 @@ scen3_gras_bos <- ifel(scen3_gras %in% bos_droog & scen3_gras_kle == 0 & start_b
 
 totaal_start <- global(start_bos, fun = "sum", na.rm = TRUE)$sum
 
-scenario_files <- list(scen1_bos, scen2_bos, scen3_bos_bos, scen3_gras_bos)
-scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 bos", "Scenario 3 gras")
+scenario_files <- list(scen1_bos, scen2_bos, scen3_gras_bos, scen3_bos_bos)
+scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
 
 resultaten <- list()
 
@@ -190,6 +196,7 @@ ggsave(
 )
 ```
 
+### 2.3 Open natuur
 ```{r figuur open natuur}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -202,8 +209,8 @@ scen3_gras_open <- ifel(scen3_gras %in% open_natuur_droog & scen3_gras_kle == 0 
 
 totaal_start <- global(start_open, fun = "sum", na.rm = TRUE)$sum
 
-scenario_files <- list(scen1_open, scen2_open, scen3_bos_open, scen3_gras_open)
-scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 bos", "Scenario 3 gras")
+scenario_files <- list(scen1_open, scen2_open, scen3_gras_open, scen3_bos_open)
+scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
 
 resultaten <- list()
 
@@ -289,6 +296,7 @@ ggsave(
 )
 ```
 
+### 2.4 Nat bos
 ```{r figuur bos nat}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -301,8 +309,8 @@ scen3_gras_bos_nat <- ifel(scen3_gras %in% bos_nat & scen3_gras_kle == 0 & start
 
 totaal_start <- global(start_bos_nat, fun = "sum", na.rm = TRUE)$sum
 
-scenario_files <- list(scen1_bos_nat, scen2_bos_nat, scen3_bos_bos_nat, scen3_gras_bos_nat)
-scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 bos", "Scenario 3 gras")
+scenario_files <- list(scen1_bos_nat, scen2_bos_nat, scen3_gras_bos_nat, scen3_bos_bos_nat)
+scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
 
 resultaten <- list()
 
@@ -388,6 +396,7 @@ ggsave(
 )
 ```
 
+### 2.5 Natte open natuur
 ```{r figuur open natuur nat}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -400,8 +409,8 @@ scen3_gras_open_nat <- ifel(scen3_gras %in% open_natuur_nat & scen3_gras_kle == 
 
 totaal_start <- global(start_open_nat, fun = "sum", na.rm = TRUE)$sum
 
-scenario_files <- list(scen1_open_nat, scen2_open_nat, scen3_bos_open_nat, scen3_gras_open_nat)
-scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 bos", "Scenario 3 gras")
+scenario_files <- list(scen1_open_nat, scen2_open_nat, scen3_gras_open_nat, scen3_bos_open_nat)
+scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
 
 resultaten <- list()
 
@@ -487,7 +496,7 @@ ggsave(
 )
 ```
 
-
+### 2.6 Groen in urbaan
 ```{r figuur groen in urbaan}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -500,8 +509,8 @@ scen3_gras_urbaan <- ifel(scen3_gras %in% groen_urbaan & start_urbaan == 0, 1, 0
 
 totaal_start <- global(start_urbaan, fun = "sum", na.rm = TRUE)$sum
 
-scenario_files <- list(scen1_urbaan, scen2_urbaan, scen3_bos_urbaan, scen3_gras_urbaan)
-scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 bos", "Scenario 3 gras")
+scenario_files <- list(scen1_urbaan, scen2_urbaan, scen3_gras_urbaan, scen3_bos_urbaan)
+scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
 
 resultaten <- list()
 
@@ -587,14 +596,16 @@ ggsave(
 )
 ```
 
+### 2.7 KLE
+
 ```{r figuur kle}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
 # =========================================
 totaal_start <- global(start_kle, fun = "sum", na.rm = TRUE)$sum
 
-scenario_files <- list(scen1_kle, scen2_kle, scen3_bos_kle, scen3_gras_kle)
-scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 bos", "Scenario 3 gras")
+scenario_files <- list(scen1_kle, scen2_kle, scen3_gras_kle, scen3_bos_kle)
+scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
 
 resultaten <- list()
 
@@ -680,6 +691,7 @@ ggsave(
 )
 ```
 
+### 2.8 Totale oppervlakte natuur
 ```{r figuur totale opp}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -775,6 +787,7 @@ ggsave(
 )
 ```
 
+### 2.9 Totale oppervlakte natte natuur
 ```{r figuur totale opp natte natuur}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -877,11 +890,12 @@ ggsave(
 )
 ```
 
+### 2.10 Totale oppervlakte droge natuur
 ```{r figuur totale opp droge natuur}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
 # =========================================
-start_droog <- ifel(start_ecosysteem %in% c(bos_droog, open_natuur_droog) & start_kle == 0, 1, 0)
+start_droog <- ifel((start_ecosysteem %in% bos_droog & start_kle == 0) | (start_ecosysteem %in% open_natuur_droog), 1, 0)
 totaal_start_droog <- global(start_droog, fun = "sum", na.rm = TRUE)$sum
 
 df_totaal <- bind_rows(
@@ -979,6 +993,7 @@ ggsave(
 )
 ```
 
+### 2.11 Kaart nieuwe natuur + infiltratie en dedrainage
 ```{r kaart nieuwe natuur}
 #=============================
 # Stap 1 Voorbereiding
@@ -1252,10 +1267,10 @@ scen3_kaart_bos <- ifel(scen3_kaart_bos == 0, NA, scen3_kaart_bos) |>
 
 # Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
 # type toevoegen voor legende
-scen3_infilt_vect <- as.polygons(scen3_infilt) 
-scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
-scen3_infilt_vect$type <- "infiltratie"
-scen3_dedrain_vect$type <- "dedrainage"
+# scen3_infilt_vect <- as.polygons(scen3_infilt) 
+# scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
+# scen3_infilt_vect$type <- "infiltratie"
+# scen3_dedrain_vect$type <- "dedrainage"
 
 p <- ggplot() +
   # Basislaag = nieuwe natuurraster
@@ -1274,42 +1289,42 @@ p <- ggplot() +
     na.translate = FALSE # Verberg NA waarden
   ) +
   
-  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
-  geom_sf_pattern(
-    data = scen3_infilt_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Streepjespatroon
-    pattern_color = inbo_oranje,   # Kleur van de lijnen 
-    pattern_fill = inbo_oranje,
-    pattern_alpha = 0.7,
-    pattern_angle = 45,          # Schuine hoek
-    pattern_density = 0.01,       # Dichtheid van de lijnen
-    pattern_spacing = 0.01,      # Afstand tussen lijnen
-    fill = NA,                   # Geen achtergrondvulling
-    color = NA,           # Randkleur
-    linewidth = 0.005
-  ) +
-  
-  # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
-  geom_sf_pattern(
-    data = scen3_dedrain_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
-    pattern_color = inbo_grijs,  
-    pattern_fill = inbo_grijs,
-   #pattern_alpha = 0.9,
-    pattern_angle = 315,
-    pattern_density = 0.01,
-    pattern_spacing = 0.01,
-    fill = NA,
-    color = NA,
-    #alpha = 0.3,
-    linewidth = 0.005
-  ) +
-  # --- Handmatige Schaal voor de Patronen-legende ---
-  scale_pattern_type_manual(
-    values = c("infiltratie", "dedrainage")
-  ) +
+  # # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
+  # geom_sf_pattern(
+  #   data = scen3_infilt_vect,
+  #   aes(pattern_type = type),    # Koppeling voor de legende
+  #   pattern = "stripe",          # Streepjespatroon
+  #   pattern_color = inbo_oranje,   # Kleur van de lijnen 
+  #   pattern_fill = inbo_oranje,
+  #   pattern_alpha = 0.7,
+  #   pattern_angle = 45,          # Schuine hoek
+  #   pattern_density = 0.01,       # Dichtheid van de lijnen
+  #   pattern_spacing = 0.01,      # Afstand tussen lijnen
+  #   fill = NA,                   # Geen achtergrondvulling
+  #   color = NA,           # Randkleur
+  #   linewidth = 0.005
+  # ) +
+  # 
+  # # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
+  # geom_sf_pattern(
+  #   data = scen3_dedrain_vect,
+  #   aes(pattern_type = type),    # Koppeling voor de legende
+  #   pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
+  #   pattern_color = inbo_grijs,  
+  #   pattern_fill = inbo_grijs,
+  #  #pattern_alpha = 0.9,
+  #   pattern_angle = 315,
+  #   pattern_density = 0.01,
+  #   pattern_spacing = 0.01,
+  #   fill = NA,
+  #   color = NA,
+  #   #alpha = 0.3,
+  #   linewidth = 0.005
+  # ) +
+  # # --- Handmatige Schaal voor de Patronen-legende ---
+  # scale_pattern_type_manual(
+  #   values = c("infiltratie", "dedrainage")
+  # ) +
   # Icoontjes in de legende zelfverkleinen
   guides(
     fill = guide_legend(
@@ -1356,7 +1371,6 @@ ggsave(
   bg = "white" # voor een witte achtergrond, anders transparant
 )
 
-
 # ---Scenario 3 gras kaart-------
 
 scen3_kaart_gras <- scen3_gras_bos + scen3_gras_open + scen3_gras_bos_nat + scen3_gras_open_nat + 
@@ -1366,10 +1380,10 @@ scen3_kaart_gras <- ifel(scen3_kaart_gras == 0, NA, scen3_kaart_gras) |>
 
 # Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
 # type toevoegen voor legende
-scen3_infilt_vect <- as.polygons(scen3_infilt) 
-scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
-scen3_infilt_vect$type <- "infiltratie"
-scen3_dedrain_vect$type <- "dedrainage"
+# scen3_infilt_vect <- as.polygons(scen3_infilt) 
+# scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
+# scen3_infilt_vect$type <- "infiltratie"
+# scen3_dedrain_vect$type <- "dedrainage"
 
 p <- ggplot() +
   # Basislaag = nieuwe natuurraster
@@ -1388,42 +1402,42 @@ p <- ggplot() +
     na.translate = FALSE # Verberg NA waarden
   ) +
   
-  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
-  geom_sf_pattern(
-    data = scen3_infilt_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Streepjespatroon
-    pattern_color = inbo_oranje,   # Kleur van de lijnen 
-    pattern_fill = inbo_oranje,
-    pattern_alpha = 0.7,
-    pattern_angle = 45,          # Schuine hoek
-    pattern_density = 0.01,       # Dichtheid van de lijnen
-    pattern_spacing = 0.01,      # Afstand tussen lijnen
-    fill = NA,                   # Geen achtergrondvulling
-    color = NA,           # Randkleur
-    linewidth = 0.005
-  ) +
-  
-  # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
-  geom_sf_pattern(
-    data = scen3_dedrain_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
-    pattern_color = inbo_grijs,  
-    pattern_fill = inbo_grijs,
-    #pattern_alpha = 0.9,
-    pattern_angle = 315,
-    pattern_density = 0.01,
-    pattern_spacing = 0.01,
-    fill = NA,
-    color = NA,
-    #alpha = 0.3,
-    linewidth = 0.005
-  ) +
-  # --- Handmatige Schaal voor de Patronen-legende ---
-  scale_pattern_type_manual(
-    values = c("infiltratie", "dedrainage")
-  ) +
+  # # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
+  # geom_sf_pattern(
+  #   data = scen3_infilt_vect,
+  #   aes(pattern_type = type),    # Koppeling voor de legende
+  #   pattern = "stripe",          # Streepjespatroon
+  #   pattern_color = inbo_oranje,   # Kleur van de lijnen 
+  #   pattern_fill = inbo_oranje,
+  #   pattern_alpha = 0.7,
+  #   pattern_angle = 45,          # Schuine hoek
+  #   pattern_density = 0.01,       # Dichtheid van de lijnen
+  #   pattern_spacing = 0.01,      # Afstand tussen lijnen
+  #   fill = NA,                   # Geen achtergrondvulling
+  #   color = NA,           # Randkleur
+  #   linewidth = 0.005
+  # ) +
+  # 
+  # # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
+  # geom_sf_pattern(
+  #   data = scen3_dedrain_vect,
+  #   aes(pattern_type = type),    # Koppeling voor de legende
+  #   pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
+  #   pattern_color = inbo_grijs,  
+  #   pattern_fill = inbo_grijs,
+  #   #pattern_alpha = 0.9,
+  #   pattern_angle = 315,
+  #   pattern_density = 0.01,
+  #   pattern_spacing = 0.01,
+  #   fill = NA,
+  #   color = NA,
+  #   #alpha = 0.3,
+  #   linewidth = 0.005
+  # ) +
+  # # --- Handmatige Schaal voor de Patronen-legende ---
+  # scale_pattern_type_manual(
+  #   values = c("infiltratie", "dedrainage")
+  # ) +
   # Icoontjes in de legende zelfverkleinen
   guides(
     fill = guide_legend(
@@ -1471,6 +1485,7 @@ ggsave(
 )
 ```
 
+### 2.12 Kaart nieuwe natuur samengevoegd + infiltratie en dedrainage
 ```{r kaart nieuwe natuur - samengevoegde categorieën}
 #=============================
 # Stap 1 Voorbereiding
@@ -1609,7 +1624,7 @@ print(p)
 # Opslaan met vaste breedte en hoogte
 
 ggsave(
-  filename = file.path(result_path, "scen1_maatregelen.png"),
+  filename = file.path(result_path, "scen1_maatregelen_samen.png"),
   plot = p,
   width = 7,
   height = 7, 
@@ -1683,6 +1698,7 @@ p <- ggplot() +
   scale_pattern_type_manual(
     values = c("infiltratie", "dedrainage")
   ) +
+  
   # Icoontjes in de legende zelfverkleinen
   guides(
     fill = guide_legend(
@@ -1719,7 +1735,7 @@ print(p)
 # Opslaan met vaste breedte en hoogte
 
 ggsave(
-  filename = file.path(result_path, "scen2_maatregelen.png"),
+  filename = file.path(result_path, "scen2_maatregelen_samen.png"),
   plot = p,
   width = 7,
   height = 7, 
@@ -1730,17 +1746,18 @@ ggsave(
 )
 
 # ---Scenario 3 bos kaart-------
-scen3_kaart_bos <- scen3_bos_bos + scen3_bos_open + scen3_bos_bos_nat + scen3_bos_open_nat + 
+
+scen3_kaart_bos <- scen3_bos_bos + scen3_bos_open + scen3_bos_bos_nat + scen3_bos_open_nat +
   scen3_bos_urbaan 
 scen3_kaart_bos <- ifel(scen3_kaart_bos == 0, NA, scen3_kaart_bos) |> 
   as.factor()
 
 # Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
 # type toevoegen voor legende
-scen3_infilt_vect <- as.polygons(scen3_infilt) 
-scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
-scen3_infilt_vect$type <- "infiltratie"
-scen3_dedrain_vect$type <- "dedrainage"
+# scen3_infilt_vect <- as.polygons(scen3_infilt) 
+# scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
+# scen3_infilt_vect$type <- "infiltratie"
+# scen3_dedrain_vect$type <- "dedrainage"
 
 p <- ggplot() +
   # Basislaag = nieuwe natuurraster
@@ -1755,43 +1772,6 @@ p <- ggplot() +
                "3" = "urbaan groen"),
     na.translate = FALSE # Verberg NA waarden
   ) +
-  
-  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
-  geom_sf_pattern(
-    data = scen3_infilt_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Streepjespatroon
-    pattern_color = inbo_oranje,   # Kleur van de lijnen 
-    pattern_fill = inbo_oranje,
-    pattern_alpha = 0.7,
-    pattern_angle = 45,          # Schuine hoek
-    pattern_density = 0.01,       # Dichtheid van de lijnen
-    pattern_spacing = 0.01,      # Afstand tussen lijnen
-    fill = NA,                   # Geen achtergrondvulling
-    color = NA,           # Randkleur
-    linewidth = 0.005
-  ) +
-  
-  # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
-  geom_sf_pattern(
-    data = scen3_dedrain_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
-    pattern_color = inbo_grijs,  
-    pattern_fill = inbo_grijs,
-   #pattern_alpha = 0.9,
-    pattern_angle = 315,
-    pattern_density = 0.01,
-    pattern_spacing = 0.01,
-    fill = inbo_grijs,
-    color = NA,
-    alpha = 0.3,
-    linewidth = 0.005
-  ) +
-  # --- Handmatige Schaal voor de Patronen-legende ---
-  scale_pattern_type_manual(
-    values = c("infiltratie", "dedrainage")
-  ) +
   # Icoontjes in de legende zelfverkleinen
   guides(
     fill = guide_legend(
@@ -1828,7 +1808,7 @@ print(p)
 # Opslaan met vaste breedte en hoogte
 
 ggsave(
-  filename = file.path(result_path, "scen3_bos_maatregelen.png"),
+  filename = file.path(result_path, "scen3_bos_maatregelen_samen.png"),
   plot = p,
   width = 7,
   height = 7, 
@@ -1838,17 +1818,18 @@ ggsave(
   bg = "white" # voor een witte achtergrond, anders transparant
 )
 # ---Scenario 3 gras kaart-------
-scen3_kaart_gras <- scen3_gras_bos + scen3_gras_open + scen3_gras_bos_nat + scen3_gras_open_nat + 
-  scen3_gras_urbaan 
+
+scen3_kaart_gras <- scen3_gras_bos + scen3_gras_open + scen3_gras_bos_nat + scen3_gras_open_nat +
+  scen3_bos_urbaan 
 scen3_kaart_gras <- ifel(scen3_kaart_gras == 0, NA, scen3_kaart_gras) |> 
   as.factor()
 
 # Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
 # type toevoegen voor legende
-scen3_infilt_vect <- as.polygons(scen3_infilt) 
-scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
-scen3_infilt_vect$type <- "infiltratie"
-scen3_dedrain_vect$type <- "dedrainage"
+# scen3_infilt_vect <- as.polygons(scen3_infilt) 
+# scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
+# scen3_infilt_vect$type <- "infiltratie"
+# scen3_dedrain_vect$type <- "dedrainage"
 
 p <- ggplot() +
   # Basislaag = nieuwe natuurraster
@@ -1863,43 +1844,6 @@ p <- ggplot() +
                "3" = "urbaan groen"),
     na.translate = FALSE # Verberg NA waarden
   ) +
-  
-  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
-  geom_sf_pattern(
-    data = scen3_infilt_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Streepjespatroon
-    pattern_color = inbo_oranje,   # Kleur van de lijnen 
-    pattern_fill = inbo_oranje,
-    pattern_alpha = 0.7,
-    pattern_angle = 45,          # Schuine hoek
-    pattern_density = 0.01,       # Dichtheid van de lijnen
-    pattern_spacing = 0.01,      # Afstand tussen lijnen
-    fill = NA,                   # Geen achtergrondvulling
-    color = NA,           # Randkleur
-    linewidth = 0.005
-  ) +
-  
-  # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
-  geom_sf_pattern(
-    data = scen3_dedrain_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
-    pattern_color = inbo_grijs,  
-    pattern_fill = inbo_grijs,
-   #pattern_alpha = 0.9,
-    pattern_angle = 315,
-    pattern_density = 0.01,
-    pattern_spacing = 0.01,
-    fill = inbo_grijs,
-    color = NA,
-    alpha = 0.3,
-    linewidth = 0.005
-  ) +
-  # --- Handmatige Schaal voor de Patronen-legende ---
-  scale_pattern_type_manual(
-    values = c("infiltratie", "dedrainage")
-  ) +
   # Icoontjes in de legende zelfverkleinen
   guides(
     fill = guide_legend(
@@ -1936,7 +1880,7 @@ print(p)
 # Opslaan met vaste breedte en hoogte
 
 ggsave(
-  filename = file.path(result_path, "scen3_gras_maatregelen.png"),
+  filename = file.path(result_path, "scen3_gras_maatregelen_samen.png"),
   plot = p,
   width = 7,
   height = 7, 
@@ -1948,301 +1892,7 @@ ggsave(
 
 ```
 
-```{r kaart dedrainage en infiltratie apart}
-
-# ---Scenario 1 kaart-------
-
-# Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
-# type toevoegen voor legende
-scen1_infilt_vect <- as.polygons(scen1_infilt) 
-scen1_dedrain_vect <- as.polygons(scen1_dedrain) 
-scen1_infilt_vect$type <- "infiltratie"
-scen1_dedrain_vect$type <- "dedrainage"
-
-p <- ggplot() +
-  # rand van het studiegebied
-  geom_spatvector(
-    data = gebied,      
-    fill = NA,                 
-    color = inbo_grijs,           
-    linewidth = 0.3,           
-    linetype = "solid"         
-  ) +
-  
-  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
-  geom_sf_pattern(
-    data = scen1_infilt_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Streepjespatroon
-    pattern_color = inbo_oranje,   # Kleur van de lijnen 
-    pattern_fill = inbo_oranje,
-    pattern_alpha = 0.7,
-    pattern_angle = 45,          # Schuine hoek
-    pattern_density = 0.01,       # Dichtheid van de lijnen
-    pattern_spacing = 0.01,      # Afstand tussen lijnen
-    fill = inbo_oranje,                   # Geen achtergrondvulling
-    color = NA,           # Randkleur
-    linewidth = 0.005,
-    alpha = 0.3
-  ) +
-  
-  # Overdruk 2: dedrainagemaatregelen in schuine grijze arcering ---
-  geom_sf_pattern(
-    data = scen1_dedrain_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",      # Ruitjes/kruispatroon = crosshatch
-    pattern_color = inbo_steun_blauw,  
-    pattern_fill = inbo_steun_blauw,
-    pattern_alpha = 0.3,
-    pattern_angle = 315,
-    pattern_density = 0.01,
-    pattern_spacing = 0.01,
-    fill = inbo_steun_blauw,
-    color = NA,
-    alpha = 0.4,
-    linewidth = 0.005
-  ) +
-  # --- Handmatige Schaal voor de Patronen-legende ---
-  scale_pattern_type_manual(
-    values = c("infiltratie", "dedrainage")
-  ) +
-  # Icoontjes in de legende zelf verkleinen
-  guides(
-      pattern_type = guide_legend(
-      keywidth = unit(0.4, "cm"),   
-      keyheight = unit(0.4, "cm"),
-      order = 2,
-      nrow = 1
-    )
-  ) +
-  
-  # --- Lay-out & Legende instellingen ---
-  theme_inbo() +
-  theme_void() + # zonder horizontale en verticale lijnen en XY-coördinaten
-  theme(
-    legend.position = "bottom",          # "right" als legende rechts
-    legend.direction = "vertical",      
-    legend.text = element_text(size = 7),
-    legend.spacing.x = unit(0.2, "cm"),
-    legend.spacing.y = unit(0.1, "cm"),
-    legend.margin = margin(t = 2, b = 2),
-    legend.title = element_blank()
-  ) 
-print(p)
-
-
-# Opslaan met vaste breedte en hoogte
-
-ggsave(
-  filename = file.path(result_path, "scen1_drain_infilt.png"),
-  plot = p,
-  width = 7,
-  height = 7, 
-  units = "cm",
-  dpi = 300,
-  scaling = 0.6, # om labels te verkleinen,
-  bg = "white" # voor een witte achtergrond, anders transparant
-)
-
-# ---Scenario 2 kaart-------
-
-# Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
-# type toevoegen voor legende
-scen2_infilt_vect <- as.polygons(scen2_infilt) 
-scen2_dedrain_vect <- as.polygons(scen2_dedrain) 
-scen2_infilt_vect$type <- "infiltratie"
-scen2_dedrain_vect$type <- "dedrainage"
-
-p <- ggplot() +
-   # rand van het studiegebied
-  geom_spatvector(
-    data = gebied,      
-    fill = NA,                 
-    color = inbo_grijs,           
-    linewidth = 0.3,           
-    linetype = "solid"         
-  ) +
-  
-  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
-  geom_sf_pattern(
-    data = scen2_infilt_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Streepjespatroon
-    pattern_color = inbo_oranje,   # Kleur van de lijnen 
-    pattern_fill = inbo_oranje,
-    pattern_alpha = 0.7,         # doorzichtigheid patroon
-    pattern_angle = 45,          # Schuine hoek
-    pattern_density = 0.01,       # Dichtheid van de lijnen
-    pattern_spacing = 0.01,      # Afstand tussen lijnen
-    fill = inbo_oranje,         # achtergrondvulling
-    alpha = 0.3,                # doorzichtigheid achtergrond
-    color = NA,           # Randkleur
-    linewidth = 0.005
-    
-  ) +
-  
-  # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
-  geom_sf_pattern(
-    data = scen2_dedrain_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
-    pattern_color = inbo_steun_blauw,  
-    pattern_fill = inbo_steun_blauw,
-    pattern_alpha = 0.3,
-    pattern_angle = 315,
-    pattern_density = 0.01,
-    pattern_spacing = 0.01,
-    fill = inbo_steun_blauw,
-    color = NA,
-    alpha = 0.4,
-    linewidth = 0.005
-  ) +
-  # --- Handmatige Schaal voor de Patronen-legende ---
-  scale_pattern_type_manual(
-    values = c("infiltratie", "dedrainage")
-  ) +
-  # Icoontjes in de legende zelfverkleinen
-  guides(
-    pattern_type = guide_legend(
-      keywidth = unit(0.4, "cm"),   
-      keyheight = unit(0.4, "cm"),
-      order = 2,
-      nrow = 1
-    )
-  ) +
-  
-  # --- Lay-out & Legende instellingen ---
-  theme_inbo() +
-  theme_void() + # zonder horizontale of verticale lijnen, zonder xy-coördinaten
-  theme(
-    legend.position = "bottom",          # "right" als legende rechts
-    legend.direction = "vertical",
-    legend.text = element_text(size = 7),
-    legend.spacing.x = unit(0.2, "cm"),
-    legend.spacing.y = unit(0.1, "cm"),
-    legend.margin = margin(t = 2, b = 2),
-    legend.title = element_blank(),
-  ) 
-print(p)
-
-
-# Opslaan met vaste breedte en hoogte
-
-ggsave(
-  filename = file.path(result_path, "scen2_drain_infilt.png"),
-  plot = p,
-  width = 7,
-  height = 7, 
-  units = "cm",
-  dpi = 300,
-  scaling = 0.6, # om labels te verkleinen,
-  bg = "white" # voor een witte achtergrond, anders transparant
-)
-
-# ---Scenario 3 kaart-------
-# zelfde voor bos en gras
-# Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
-# type toevoegen voor legende
-scen3_infilt_vect <- as.polygons(scen3_infilt) 
-scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
-scen3_infilt_vect$type <- "infiltratie"
-scen3_dedrain_vect$type <- "dedrainage"
-
-p <- ggplot() +
-   # rand van het studiegebied
-  geom_spatvector(
-    data = gebied,      
-    fill = NA,                 
-    color = inbo_grijs,           
-    linewidth = 0.3,           
-    linetype = "solid"         
-  ) +
-  
-  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
-  geom_sf_pattern(
-    data = scen3_infilt_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Streepjespatroon
-    pattern_color = inbo_oranje,   # Kleur van de lijnen 
-    pattern_fill = inbo_oranje,
-    pattern_alpha = 0.7,
-    pattern_angle = 45,          # Schuine hoek
-    pattern_density = 0.01,       # Dichtheid van de lijnen
-    pattern_spacing = 0.01,      # Afstand tussen lijnen
-    fill = inbo_oranje,            # achtergrondvulling
-    alpha = 0.3,
-    color = NA,           # Randkleur
-    linewidth = 0.005
-  ) +
-  
-  # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
-  geom_sf_pattern(
-    data = scen3_dedrain_vect,
-    aes(pattern_type = type),    # Koppeling voor de legende
-    pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
-    pattern_color = inbo_steun_blauw,  
-    pattern_fill = inbo_steun_blauw,
-    pattern_alpha = 0.7,
-    pattern_angle = 315,
-    pattern_density = 0.01,
-    pattern_spacing = 0.01,
-    fill = inbo_steun_blauw,
-    color = NA,
-    alpha = 0.4,
-    linewidth = 0.005
-  ) +
-  # --- Handmatige Schaal voor de Patronen-legende ---
-  scale_pattern_type_manual(
-    values = c("infiltratie", "dedrainage")
-  ) +
-  # Icoontjes in de legende zelfverkleinen
-  guides(
-    fill = guide_legend(
-      keywidth = unit(0.4, "cm"),   # Breedte van de kleurenvakjes
-      keyheight = unit(0.4, "cm"),  # Hoogte van de kleurenvakjes
-      order = 1,                   # Staat bovenaan
-      nrow = 1,                    # Optioneel: verdeel over 2 rijen (als onderaan)
-      byrow = TRUE
-    ),
-    pattern_type = guide_legend(
-      keywidth = unit(0.4, "cm"),   
-      keyheight = unit(0.4, "cm"),
-      order = 2,
-      nrow = 1
-    )
-  ) +
-  
-  # --- Lay-out & Legende instellingen ---
-  theme_inbo() +
-  theme_void() + # zonder horizontale of verticale lijnen, zonder xy-coördinaten
-  theme(
-    legend.position = "bottom",          # "right" als legende rechts
-    legend.box = "vertical",            # stapelt de 2 legendes
-    legend.direction = "vertical",
-    legend.text = element_text(size = 7),
-    legend.spacing.x = unit(0.2, "cm"),
-    legend.spacing.y = unit(0.1, "cm"),
-    legend.margin = margin(t = 2, b = 2),
-    legend.title = element_blank(),
-  ) 
-print(p)
-
-
-# Opslaan met vaste breedte en hoogte
-
-ggsave(
-  filename = file.path(result_path, "scen3_drain_infilt.png"),
-  plot = p,
-  width = 7,
-  height = 7, 
-  units = "cm",
-  dpi = 300,
-  scaling = 0.6, # om labels te verkleinen,
-  bg = "white" # voor een witte achtergrond, anders transparant
-)
-
-```
-
+### 2.13 Kaart nieuwe natuur samengevoegd 
 ```{r kaart nieuwe natuur - samengevoegde categorieën, zonder infiltr en dedrain}
 #=============================
 # Stap 1 Voorbereiding
@@ -2554,6 +2204,304 @@ ggsave(
 )
 ```
 
+### 2.14 Kaart dedrainage en infiltratie
+```{r kaart dedrainage en infiltratie apart}
+
+# ---Scenario 1 kaart-------
+
+# Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
+# type toevoegen voor legende
+scen1_infilt_vect <- as.polygons(scen1_infilt) 
+scen1_dedrain_vect <- as.polygons(scen1_dedrain) 
+scen1_infilt_vect$type <- "infiltratie"
+scen1_dedrain_vect$type <- "dedrainage"
+
+p <- ggplot() +
+  # rand van het studiegebied
+  geom_spatvector(
+    data = gebied,      
+    fill = NA,                 
+    color = inbo_grijs,           
+    linewidth = 0.3,           
+    linetype = "solid"         
+  ) +
+  
+  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
+  geom_sf_pattern(
+    data = scen1_infilt_vect,
+    aes(pattern_type = type),    # Koppeling voor de legende
+    pattern = "stripe",          # Streepjespatroon
+    pattern_color = inbo_oranje,   # Kleur van de lijnen 
+    pattern_fill = inbo_oranje,
+    pattern_alpha = 0.7,
+    pattern_angle = 45,          # Schuine hoek
+    pattern_density = 0.01,       # Dichtheid van de lijnen
+    pattern_spacing = 0.01,      # Afstand tussen lijnen
+    fill = inbo_oranje,                   # Geen achtergrondvulling
+    color = NA,           # Randkleur
+    linewidth = 0.005,
+    alpha = 0.3
+  ) +
+  
+  # Overdruk 2: dedrainagemaatregelen in schuine grijze arcering ---
+  geom_sf_pattern(
+    data = scen1_dedrain_vect,
+    aes(pattern_type = type),    # Koppeling voor de legende
+    pattern = "stripe",      # Ruitjes/kruispatroon = crosshatch
+    pattern_color = inbo_steun_blauw,  
+    pattern_fill = inbo_steun_blauw,
+    pattern_alpha = 0.3,
+    pattern_angle = 315,
+    pattern_density = 0.01,
+    pattern_spacing = 0.01,
+    fill = inbo_steun_blauw,
+    color = NA,
+    alpha = 0.4,
+    linewidth = 0.005
+  ) +
+  # --- Handmatige Schaal voor de Patronen-legende ---
+  scale_pattern_type_manual(
+    values = c("infiltratie", "dedrainage")
+  ) +
+  # Icoontjes in de legende zelf verkleinen
+  guides(
+      pattern_type = guide_legend(
+      keywidth = unit(0.4, "cm"),   
+      keyheight = unit(0.4, "cm"),
+      order = 2,
+      nrow = 1
+    )
+  ) +
+  
+  # --- Lay-out & Legende instellingen ---
+  theme_inbo() +
+  theme_void() + # zonder horizontale en verticale lijnen en XY-coördinaten
+  theme(
+    legend.position = "bottom",          # "right" als legende rechts
+    legend.direction = "vertical",      
+    legend.text = element_text(size = 7),
+    legend.spacing.x = unit(0.2, "cm"),
+    legend.spacing.y = unit(0.1, "cm"),
+    legend.margin = margin(t = 2, b = 2),
+    legend.title = element_blank()
+  ) 
+print(p)
+
+
+# Opslaan met vaste breedte en hoogte
+
+ggsave(
+  filename = file.path(result_path, "scen1_drain_infilt.png"),
+  plot = p,
+  width = 7,
+  height = 7, 
+  units = "cm",
+  dpi = 300,
+  scaling = 0.6, # om labels te verkleinen,
+  bg = "white" # voor een witte achtergrond, anders transparant
+)
+
+# ---Scenario 2 kaart-------
+
+# Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
+# type toevoegen voor legende
+scen2_infilt_vect <- as.polygons(scen2_infilt) 
+scen2_dedrain_vect <- as.polygons(scen2_dedrain) 
+scen2_infilt_vect$type <- "infiltratie"
+scen2_dedrain_vect$type <- "dedrainage"
+
+p <- ggplot() +
+   # rand van het studiegebied
+  geom_spatvector(
+    data = gebied,      
+    fill = NA,                 
+    color = inbo_grijs,           
+    linewidth = 0.3,           
+    linetype = "solid"         
+  ) +
+  
+  # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
+  geom_sf_pattern(
+    data = scen2_infilt_vect,
+    aes(pattern_type = type),    # Koppeling voor de legende
+    pattern = "stripe",          # Streepjespatroon
+    pattern_color = inbo_oranje,   # Kleur van de lijnen 
+    pattern_fill = inbo_oranje,
+    pattern_alpha = 0.7,         # doorzichtigheid patroon
+    pattern_angle = 45,          # Schuine hoek
+    pattern_density = 0.01,       # Dichtheid van de lijnen
+    pattern_spacing = 0.01,      # Afstand tussen lijnen
+    fill = inbo_oranje,         # achtergrondvulling
+    alpha = 0.3,                # doorzichtigheid achtergrond
+    color = NA,           # Randkleur
+    linewidth = 0.005
+    
+  ) +
+  
+  # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
+  geom_sf_pattern(
+    data = scen2_dedrain_vect,
+    aes(pattern_type = type),    # Koppeling voor de legende
+    pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
+    pattern_color = inbo_steun_blauw,  
+    pattern_fill = inbo_steun_blauw,
+    pattern_alpha = 0.3,
+    pattern_angle = 315,
+    pattern_density = 0.01,
+    pattern_spacing = 0.01,
+    fill = inbo_steun_blauw,
+    color = NA,
+    alpha = 0.4,
+    linewidth = 0.005
+  ) +
+  # --- Handmatige Schaal voor de Patronen-legende ---
+  scale_pattern_type_manual(
+    values = c("infiltratie", "dedrainage")
+  ) +
+  # Icoontjes in de legende zelfverkleinen
+  guides(
+    pattern_type = guide_legend(
+      keywidth = unit(0.4, "cm"),   
+      keyheight = unit(0.4, "cm"),
+      order = 2,
+      nrow = 1
+    )
+  ) +
+  
+  # --- Lay-out & Legende instellingen ---
+  theme_inbo() +
+  theme_void() + # zonder horizontale of verticale lijnen, zonder xy-coördinaten
+  theme(
+    legend.position = "bottom",          # "right" als legende rechts
+    legend.direction = "vertical",
+    legend.text = element_text(size = 7),
+    legend.spacing.x = unit(0.2, "cm"),
+    legend.spacing.y = unit(0.1, "cm"),
+    legend.margin = margin(t = 2, b = 2),
+    legend.title = element_blank(),
+  ) 
+print(p)
+
+
+# Opslaan met vaste breedte en hoogte
+
+ggsave(
+  filename = file.path(result_path, "scen2_drain_infilt.png"),
+  plot = p,
+  width = 7,
+  height = 7, 
+  units = "cm",
+  dpi = 300,
+  scaling = 0.6, # om labels te verkleinen,
+  bg = "white" # voor een witte achtergrond, anders transparant
+)
+
+# ---Scenario 3 kaart-------
+# zelfde voor bos en gras --> infiltratie en dedrainage worden omgezet naar nieuwe natuur, dus geen aparte kaart nodig.
+# Infiltratie en dedrainage omzetten naar polygonen voor overdruk + 
+# type toevoegen voor legende
+# scen3_infilt_echt <- ifel(!is.na(scen3_kaart), scen3_infilt, 0)
+# scen3_infilt_vect <- as.polygons(scen3_infilt_echt) 
+# scen3_dedrain_vect <- as.polygons(scen3_dedrain) 
+# scen3_infilt_vect$type <- "infiltratie"
+# scen3_dedrain_vect$type <- "dedrainage"
+# 
+# p <- ggplot() +
+#    # rand van het studiegebied
+#   geom_spatvector(
+#     data = gebied,      
+#     fill = NA,                 
+#     color = inbo_grijs,           
+#     linewidth = 0.3,           
+#     linetype = "solid"         
+#   ) +
+#   
+#   # Overdruk 1: infiltratiemaatregelen in diagonale oranje arcering
+#   geom_sf_pattern(
+#     data = scen3_infilt_vect,
+#     aes(pattern_type = type),    # Koppeling voor de legende
+#     pattern = "stripe",          # Streepjespatroon
+#     pattern_color = inbo_oranje,   # Kleur van de lijnen 
+#     pattern_fill = inbo_oranje,
+#     pattern_alpha = 0.7,
+#     pattern_angle = 45,          # Schuine hoek
+#     pattern_density = 0.01,       # Dichtheid van de lijnen
+#     pattern_spacing = 0.01,      # Afstand tussen lijnen
+#     fill = inbo_oranje,            # achtergrondvulling
+#     alpha = 0.3,
+#     color = NA,           # Randkleur
+#     linewidth = 0.005
+#   ) +
+#   
+#   # Overdruk 2: dedrainagemaatregelen in geruite oranjerode arcering ---
+#   geom_sf_pattern(
+#     data = scen3_dedrain_vect,
+#     aes(pattern_type = type),    # Koppeling voor de legende
+#     pattern = "stripe",          # Ruitjes/kruispatroon = crosshatch
+#     pattern_color = inbo_steun_blauw,  
+#     pattern_fill = inbo_steun_blauw,
+#     pattern_alpha = 0.7,
+#     pattern_angle = 315,
+#     pattern_density = 0.01,
+#     pattern_spacing = 0.01,
+#     fill = inbo_steun_blauw,
+#     color = NA,
+#     alpha = 0.4,
+#     linewidth = 0.005
+#   ) +
+#   # --- Handmatige Schaal voor de Patronen-legende ---
+#   scale_pattern_type_manual(
+#     values = c("infiltratie", "dedrainage")
+#   ) +
+#   # Icoontjes in de legende zelfverkleinen
+#   guides(
+#     fill = guide_legend(
+#       keywidth = unit(0.4, "cm"),   # Breedte van de kleurenvakjes
+#       keyheight = unit(0.4, "cm"),  # Hoogte van de kleurenvakjes
+#       order = 1,                   # Staat bovenaan
+#       nrow = 1,                    # Optioneel: verdeel over 2 rijen (als onderaan)
+#       byrow = TRUE
+#     ),
+#     pattern_type = guide_legend(
+#       keywidth = unit(0.4, "cm"),   
+#       keyheight = unit(0.4, "cm"),
+#       order = 2,
+#       nrow = 1
+#     )
+#   ) +
+#   
+#   # --- Lay-out & Legende instellingen ---
+#   theme_inbo() +
+#   theme_void() + # zonder horizontale of verticale lijnen, zonder xy-coördinaten
+#   theme(
+#     legend.position = "bottom",          # "right" als legende rechts
+#     legend.box = "vertical",            # stapelt de 2 legendes
+#     legend.direction = "vertical",
+#     legend.text = element_text(size = 7),
+#     legend.spacing.x = unit(0.2, "cm"),
+#     legend.spacing.y = unit(0.1, "cm"),
+#     legend.margin = margin(t = 2, b = 2),
+#     legend.title = element_blank(),
+#   ) 
+# print(p)
+# 
+# 
+# # Opslaan met vaste breedte en hoogte
+# 
+# ggsave(
+#   filename = file.path(result_path, "scen3_drain_infilt.png"),
+#   plot = p,
+#   width = 7,
+#   height = 7, 
+#   units = "cm",
+#   dpi = 300,
+#   scaling = 0.6, # om labels te verkleinen,
+#   bg = "white" # voor een witte achtergrond, anders transparant
+# )
+
+```
+
+### 2.15 Kaart KLE
 ```{r kaart kle}
 
 # ---Scenario 1 kaart-------
@@ -2827,6 +2775,279 @@ ggsave(
 )
 ```
 
+### 2.16 Totale oppervlakte nieuwe natuur + omzettingen incl dedrainage en infiltratie
+
+```{r figuur totale oppervlakte met omzettingen}
+start_natuur <- ifel(start_ecosysteem %in% natuur & start_kle == 0, 1, 0)
+start_natuur_droog <- ifel(start_ecosysteem %in% natuur_droog & start_kle == 0, 1, 0)
+start_natuur_nat <- ifel(start_ecosysteem %in% natuur_nat & start_kle == 0, 1, 0)
+
+scen1_droog_nieuw <- ifel(scen1 %in% natuur_droog & scen1_kle == 0 & start_natuur == 0, 1, 0)
+scen2_droog_nieuw <- ifel(scen2 %in% natuur_droog & scen2_kle == 0 & start_natuur == 0, 1, 0)
+scen3_bos_droog_nieuw <- ifel(scen3_bos %in% natuur_droog & scen3_bos_kle == 0 & start_natuur == 0, 1, 0)
+scen3_gras_droog_nieuw <- ifel(scen3_gras %in% natuur_droog & scen3_gras_kle == 0 & start_natuur == 0, 1, 0)
+
+scen1_droog_omz <- ifel(scen1 %in% natuur_droog & scen1_kle == 0 & start_natuur == 1 & start_natuur_droog == 0, 2, 0)
+scen2_droog_omz <- ifel(scen2 %in% natuur_droog & scen2_kle == 0 & start_natuur == 1 & start_natuur_droog == 0, 2, 0)
+scen3_bos_droog_omz <- ifel(scen3_bos %in% natuur_droog & scen3_bos_kle == 0 & start_natuur == 1 & start_natuur_droog == 0, 2, 0)
+scen3_gras_droog_omz <- ifel(scen3_gras %in% natuur_droog & scen3_gras_kle == 0 & start_natuur == 1 & start_natuur_droog == 0, 2, 0)
+
+scen1_nat_nieuw <- ifel(scen1 %in% natuur_nat & scen1_kle == 0 & start_natuur == 0, 3, 0)
+scen2_nat_nieuw <- ifel(scen2 %in% natuur_nat & scen2_kle == 0 & start_natuur == 0, 3, 0)
+scen3_bos_nat_nieuw <- ifel(scen3_bos %in% natuur_nat & scen3_bos_kle == 0 & start_natuur == 0, 3, 0)
+scen3_gras_nat_nieuw <- ifel(scen3_gras %in% natuur_nat & scen3_gras_kle == 0 & start_natuur == 0, 3, 0)
+
+scen1_nat_omz <- ifel(scen1 %in% natuur_nat & scen1_kle == 0 & start_natuur == 1 & start_natuur_nat == 0, 4, 0)
+scen2_nat_omz <- ifel(scen2 %in% natuur_nat & scen2_kle == 0 & start_natuur == 1 & start_natuur_nat == 0, 4, 0)
+scen3_bos_nat_omz <- ifel(scen3_bos %in% natuur_nat & scen3_bos_kle == 0 & start_natuur == 1 & start_natuur_nat == 0, 4, 0)
+scen3_gras_nat_omz <- ifel(scen3_gras %in% natuur_nat & scen3_gras_kle == 0 & start_natuur == 1 & start_natuur_nat == 0, 4, 0)
+
+scen1_urbaan <- ifel(scen1 %in% groen_urbaan & start_natuur == 0, 5, 0)
+scen2_urbaan <- ifel(scen2 %in% groen_urbaan & start_natuur == 0, 5, 0)
+scen3_bos_urbaan <- ifel(scen3_bos %in% groen_urbaan & start_natuur == 0, 5, 0)
+scen3_gras_urbaan <- ifel(scen3_gras %in% groen_urbaan & start_natuur == 0, 5, 0)
+
+
+scen1_totaal <- scen1_droog_nieuw + scen1_droog_omz + scen1_nat_nieuw + scen1_nat_omz + scen1_urbaan
+scen2_totaal <- scen2_droog_nieuw + scen2_droog_omz + scen2_nat_nieuw + scen2_nat_omz + scen2_urbaan
+scen3_bos_totaal <- scen3_bos_droog_nieuw + scen3_bos_droog_omz + scen3_bos_nat_nieuw + scen3_bos_nat_omz + scen3_bos_urbaan
+scen3_gras_totaal <- scen3_gras_droog_nieuw + scen3_gras_droog_omz + scen3_gras_nat_nieuw + scen3_gras_nat_omz + scen3_gras_urbaan
+
+scen3_infilt_leeg <- ifel(!is.na(scen3_infilt), 0, scen3_infilt)
+scen3_dedrain_leeg <- ifel(!is.na(scen3_dedrain), 0, scen3_dedrain)
+
+natuur_lijst <- list(scen1_totaal, scen2_totaal, scen3_gras_totaal, scen3_bos_totaal)
+kle_lijst <- list(scen1_kle, scen2_kle, scen3_gras_kle, scen3_bos_kle)
+inf_lijst <- list(scen1_infilt, scen2_infilt, scen3_infilt_leeg, scen3_infilt_leeg)
+dedr_lijst <- list(scen1_dedrain, scen2_dedrain, scen3_dedrain_leeg, scen3_dedrain_leeg)
+
+scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
+
+# 3. functie voor berekening per scenario in totale waarde (ton DS)
+bereken_scenario <- function(natuur_raster, kle_raster, infiltratie_raster, dedrainage_raster, naam) {
+  
+  # A. som per natuurtype (codes 1 t/m 5)
+  df_natuur <- freq(natuur_raster) %>%
+    select(code = value, count) %>%
+    dplyr::filter(!(code == 0)) |> 
+    mutate(waarde = count/100) %>%
+    mutate(type = recode(as.character(code),
+      "1" = "droge natuur nieuw",
+      "2" = "droge natuur omgezet",
+      "3" = "natte natuur nieuw",
+      "4" = "natte natuur omgezet",
+      "5" = "natuur urbaan"
+    )) %>%
+    select(type, waarde)
+  
+  # B. som kle
+  opp_kle <- global(kle_raster, fun = "sum", na.rm = TRUE)$sum/100
+  df_kle <- data.frame(type = "kle", waarde = opp_kle)
+  
+  # C. som infiltratievoorziening
+  opp_inf <- global(infiltratie_raster, fun = "sum", na.rm = TRUE)$sum/100
+  df_inf <- data.frame(type = "infiltratie", waarde = opp_inf)
+  
+  # D. som dedrainagevoorziening
+  opp_dedrain <- global(dedrainage_raster, fun = "sum", na.rm = TRUE)$sum/100
+  df_dedrain <- data.frame(type = "dedrainage", waarde = opp_dedrain)
+  
+  # E. combineer alles voor dit scenario en geef de kolom de juiste naam
+  res_scenario <- bind_rows(df_natuur, df_kle, df_inf, df_dedrain)
+  res_scenario <- res_scenario |> 
+    mutate(scenario = naam)
+  
+  return(res_scenario)
+}
+
+# 4. voer de berekening uit voor elk scenario
+resultaten <- list()
+for (i in seq_along(natuur_lijst)) {
+  resultaten[[i]] <- bereken_scenario(natuur_lijst[[i]], kle_lijst[[i]], inf_lijst[[i]], dedr_lijst[[i]], scenario_namen[i])
+}
+
+# 5. voeg de resultaten samen op basis van de referentietabel (voor juiste volgorde)
+df_totaal_incl_omzetting <- resultaten[1] |> 
+  bind_rows(resultaten[2]) %>%
+  bind_rows(resultaten[3]) %>%
+  bind_rows(resultaten[4]) 
+
+df_totaal_incl_omzetting <- df_totaal_incl_omzetting |>
+  mutate(type = factor(type,
+                       levels = c("droge natuur nieuw",
+                                  "droge natuur omgezet",
+                                  "natte natuur nieuw",
+                                  "natte natuur omgezet",
+                                  "natuur urbaan",
+                                  "kle",
+                                  "infiltratie",
+                                  "dedrainage")),
+         scenario = factor(scenario,
+                       levels = c("Scenario 1",
+                                  "Scenario 2",
+                                  "Scenario 3 gras",
+                                  "Scenario 3 bos"))) |> 
+  droplevels()
+  
+# ==========================================
+# STAP 3: Figuur maken met ggplot
+# ==========================================
+
+p <- ggplot(df_totaal_incl_omzetting, aes(x = scenario, y = waarde, fill = type)) +
+  # Gestapelde staven
+  geom_col(width = 0.55) +
+  
+  # X-as labels BOVENAAN plaatsen
+  scale_x_discrete(position = "top") +
+  
+  # Y-As instellen
+  scale_y_continuous(
+    expand = c(0, 0),
+    # limits = c(0, max(df_totaal$Totaal_opp) * 1.05),
+    #labels = label_percent(scale = 1),
+    # voor een constant aantal tekens op de Y-as: 
+    labels = function(x) {
+    # vul elk label op met spaties tot 5 tekens breedte
+    sprintf("%5s", x)
+    }
+  ) +
+  # Kleuren en legenda
+  scale_fill_manual(
+    values = c("droge natuur nieuw" = inbo_groen, 
+               "droge natuur omgezet" = inbo_steun_geelgroen, 
+               "natte natuur nieuw" = inbo_steun_blauw, 
+               "natte natuur omgezet" = inbo_lichtblauw, 
+               "natuur urbaan" = inbo_rood, 
+               "kle" = inbo_geelgr,
+               "infiltratie" = inbo_oranje,
+               "dedrainage" = inbo_grijs),
+    # labels = c("bos" = "bos - droog", 
+    #            "open natuur" = "open natuur - droog",
+    #            "bos nat" = "bos - nat", 
+    #            "open natuur nat" = "open natuur - nat",
+    #            "urbaan" = "urbaan groen", 
+    #            "kle" = "kle")
+    ) +
+  # Titels en opmaak
+  labs(
+    #title = "Oppervlakte maatregel in ha",
+    x = NULL,
+    y = NULL,
+    fill = NULL
+  ) +
+  theme_inbo() +
+  theme_minimal() +
+  theme(
+    #plot.title = element_text(face = "bold", size = 13, margin = margin(b = 15)),
+    axis.text.x.top = element_text(face = "bold", size = 11, color = "black", vjust = 0.5, margin = margin(b = 6, unit = "pt")),
+    axis.text.y = element_text(size = 11, margin = margin(r = 5, unit = "pt")),
+    axis.line.x.top = element_blank(),
+    axis.ticks.x.top = element_blank(),
+    
+    
+    # Compacte marges voor beperkte hoogte output
+    plot.margin = margin(t = 5, r = 5, b = 5, l = 5, unit = "pt"),
+    legend.position = "bottom",
+    legend.text = element_text(size = 11),
+    legend.key.size = unit(0.3, "cm")
+  )
+print(p)
+
+# ==========================================
+# STAP 4: Opslaan met hoogte 2 cm
+# ==========================================
+ggsave(
+  filename = file.path(result_path, "totaal_inclusief_omgezet.png"),
+  plot = p,
+  width = 7,
+  height = 2,
+  dpi = 300,
+  #scaling = 0.6 # om labels te verkleinen
+)
+```
+
+### 2.17 Totale oppervlakte nieuwe natuur + omzettingen
+```{r figuur totale oppervlakte met omzettingen, zonder dedrainage en infiltratie}
+df_totaal_natuur <- df_totaal_incl_omzetting |> 
+  dplyr::filter(!type %in% c("infiltratie", "dedrainage")) 
+  
+# ==========================================
+# STAP 3: Figuur maken met ggplot
+# ==========================================
+
+p <- ggplot(df_totaal_natuur, aes(x = scenario, y = waarde, fill = type)) +
+  # Gestapelde staven
+  geom_col(width = 0.55) +
+  
+  # X-as labels BOVENAAN plaatsen
+  scale_x_discrete(position = "top") +
+  
+  # Y-As instellen
+  scale_y_continuous(
+    expand = c(0, 0),
+    # limits = c(0, max(df_totaal$Totaal_opp) * 1.05),
+    #labels = label_percent(scale = 1),
+    # voor een constant aantal tekens op de Y-as: 
+    labels = function(x) {
+    # vul elk label op met spaties tot 5 tekens breedte
+    sprintf("%5s", x)
+    }
+  ) +
+  # Kleuren en legenda
+  scale_fill_manual(
+    values = c("droge natuur nieuw" = inbo_groen, 
+               "droge natuur omgezet" = inbo_steun_geelgroen, 
+               "natte natuur nieuw" = inbo_steun_blauw, 
+               "natte natuur omgezet" = inbo_lichtblauw, 
+               "natuur urbaan" = inbo_rood, 
+               "kle" = inbo_geelgr,
+               "infiltratie" = inbo_oranje,
+               "dedrainage" = inbo_grijs),
+    # labels = c("bos" = "bos - droog", 
+    #            "open natuur" = "open natuur - droog",
+    #            "bos nat" = "bos - nat", 
+    #            "open natuur nat" = "open natuur - nat",
+    #            "urbaan" = "urbaan groen", 
+    #            "kle" = "kle")
+    ) +
+  # Titels en opmaak
+  labs(
+    #title = "Oppervlakte maatregel in ha",
+    x = NULL,
+    y = NULL,
+    fill = NULL
+  ) +
+  theme_inbo() +
+  theme_minimal() +
+  theme(
+    #plot.title = element_text(face = "bold", size = 13, margin = margin(b = 15)),
+    axis.text.x.top = element_text(face = "bold", size = 11, color = "black", vjust = 0.5, margin = margin(b = 6, unit = "pt")),
+    axis.text.y = element_text(size = 11, margin = margin(r = 5, unit = "pt")),
+    axis.line.x.top = element_blank(),
+    axis.ticks.x.top = element_blank(),
+    
+    
+    # Compacte marges voor beperkte hoogte output
+    plot.margin = margin(t = 5, r = 5, b = 5, l = 5, unit = "pt"),
+    legend.position = "bottom",
+    legend.text = element_text(size = 11),
+    legend.key.size = unit(0.3, "cm")
+  )
+print(p)
+
+# ==========================================
+# STAP 4: Opslaan met hoogte 2 cm
+# ==========================================
+ggsave(
+  filename = file.path(result_path, "totaal_inclusief_omgezet_zonder_inf.png"),
+  plot = p,
+  width = 7,
+  height = 2,
+  dpi = 300,
+  #scaling = 0.6 # om labels te verkleinen
+)
+```
+
 # 3. Overzichtstabel
 
 ```{r lu tabel, echo = FALSE, warning = FALSE, message = FALSE}
@@ -2956,7 +3177,7 @@ overstr_lijst <- list(scen1_overstroming_01, scen2_overstroming_01, scen3_overst
 # 2. referentietabel met gewenste deelindicatoren in de juiste volgorde
 ref_tabel <- data.frame(
   deelindicator = c(
-    "lu_droog_bos", "lu_droog_open", "lu_nat_bos", "lu_nat_open", "lu_nat_urbaan", "lu_kle_afstroom", "lu_kle_rest", "lu_infiltratie_voeding", "lu_infiltratie_rest", "lu_dedrainage_voeding", "lu_dedrainage_rest", "lu_voeding", "lu_afstroom", "lu_overstroming", "lu_hag" 
+    "lu_droog_bos", "lu_droog_open", "lu_nat_bos", "lu_nat_open", "lu_urbaan", "lu_kle_afstroom", "lu_kle_rest", "lu_infiltratie_voeding", "lu_infiltratie_rest", "lu_dedrainage_voeding", "lu_dedrainage_rest", "lu_voeding", "lu_afstroom", "lu_overstroming", "lu_hag" 
   )
 )
 
@@ -2972,7 +3193,7 @@ bereken_scenario <- function(lu_raster, afstroom_raster, voeding_raster, hag_ras
       "2" = "lu_droog_open",
       "3" = "lu_nat_bos",
       "4" = "lu_nat_open",
-      "5" = "lu_nat_urbaan"
+      "5" = "lu_urbaan"
     )) %>%
     select(deelindicator, waarde)
   
