@@ -20,17 +20,17 @@ library(mapview)
 
 ## Inleiding
 
-Het onderstaande script berekent het aandeel kleine landschapselementen per landbouwcel van de ecosysteemkaart in elk scenario. 
+Het onderstaande script berekent het aandeel kleine landschapselementen per landbouwcel van de ecosysteemkaart in elk scenario.
 
-1) Daarvoor maken we eerst een kaart van de huidige kleine landschapselementen met een resolutie van 10x10m: we voegen een kaart van het aandeel verplichte oeverzones per cel en samen met een kaart van het aandeel gras- en houtachtige kleine landschapselementen in landbouwgebied (geen poelen en grachten). De resulterende kaart schalen we op tot een resolutie van 1 ha.
+1)  Daarvoor maken we eerst een kaart van de huidige kleine landschapselementen met een resolutie van 10x10m: we voegen een kaart van het aandeel verplichte oeverzones per cel en samen met een kaart van het aandeel gras- en houtachtige kleine landschapselementen in landbouwgebied (geen poelen en grachten). De resulterende kaart schalen we op tot een resolutie van 1 ha.
 
-2) We berekenen het totale doeloppervlak aan KLE voor scenario 1 en 2 als 10% van het landbouwgebied, en het doeloppervlak van KLE in de prioritaire zones van elk scenario als 15% van het landbouwgebied in de prioritaire zones. Het verschil tussen doeloppervlak en huidige oppervlak is het nieuw in te vullen oppervlak per zone (prioritair en totaal). In scenario 3 bedraagt het doeloppervlak buiten de prioritaire zones 10% van het restgebied.
+2)  We berekenen het totale doeloppervlak aan KLE voor scenario 1 en 2 als 10% van het landbouwgebied, en het doeloppervlak van KLE in de prioritaire zones van elk scenario als 15% van het landbouwgebied in de prioritaire zones. Het verschil tussen doeloppervlak en huidige oppervlak is het nieuw in te vullen oppervlak per zone (prioritair en totaal). In scenario 3 bedraagt het doeloppervlak buiten de prioritaire zones 10% van het restgebied.
 
-3) Prioritaire zones vullen we eerst in: het huidige aandeel KLE blijft behouden als het boven de 15% ligt, de rest vullen we proportioneel aan (tot max 15%: (15% - huidig) * schaalfactor) tot het totaal voor de prioritaire zone 15% bedraagt. Bij scenario 1 wordt dit voor de gehele zone (niet-HAG) berekend, bij scenario 2 en 3 per afstromingsgebied/oranje erosiezone apart: halen we per deelzone de 15%?
+3)  Prioritaire zones vullen we eerst in: het huidige aandeel KLE blijft behouden als het boven de 15% ligt, de rest vullen we proportioneel aan (tot max 15%: (15% - huidig) \* schaalfactor) tot het totaal voor de prioritaire zone 15% bedraagt. Bij scenario 1 wordt dit voor de gehele zone (niet-HAG) berekend, bij scenario 2 en 3 per afstromingsgebied/oranje erosiezone apart: halen we per deelzone de 15%?
 
-4) Na de prioritaire zones vullen we de rest van het landbouwgebied op dezelfde manier proportioneel aan tot het totale doeloppervlak bereikt is.
+4)  Na de prioritaire zones vullen we de rest van het landbouwgebied op dezelfde manier proportioneel aan tot het totale doeloppervlak bereikt is.
 
-5) De som van huidig en aanvullend aandeel KLE geeft een kaart van het totale aandeel KLE met een resolutie van 1 ha. Die kaart vormen we terug om tot een kaart met een resolutie van 10x10m. We voeren enkele correcties uit om de doeloppervlaktes ook op 10m niveau min of meer te laten kloppen. 
+5)  De som van huidig en aanvullend aandeel KLE geeft een kaart van het totale aandeel KLE met een resolutie van 1 ha. Die kaart vormen we terug om tot een kaart met een resolutie van 10x10m. We voeren enkele correcties uit om de doeloppervlaktes ook op 10m niveau min of meer te laten kloppen.
 
 ## 1. Data inladen en klaarmaken
 
@@ -58,16 +58,16 @@ De volgende datasets worden gebruikt:
 - rbh.shp -\> ruimteboekhouding voor gebieden met groene gewestplanbestemming
 - gewascode.tif -\> kaart met de teeltcodes van landbouwpercelen uit de EPR 2022
 - deel_3_reclass_gewascode_nit.xlsx -\> tabel die teeltcodes verbindt met nitraatgevoeligheid (1 = niet-nitraatgevoelig)
-- deel_3_reclass_gewascode_erosie.xlsx -\> tabel die teeltcodes verbindt met erosiegevoeligheid (C-factor > = 0,5 = erosiegevoelig)
+- deel_3_reclass_gewascode_erosie.xlsx -\> tabel die teeltcodes verbindt met erosiegevoeligheid (C-factor \> = 0,5 = erosiegevoelig)
 - KLE.shp -\> KLE-polygonen in landbouwgebied
 - hag.tif -\> kaart van herbevestigde agrarische gebieden, 1 = HAG
 - afstroomgebied_5m_crs.tif -\> kaart met afstroomgebied van natuurgebieden, ander cijfer (id_nummer) per afstroomgebied
-- geel_oranje.shp -\> polygonenkaart met de erosiegevoeligheidszones: enkel geel (erosiegevoeligheid: laag) en oranje (erosiegevoeligheid: medium) --> owv de grote oppervlakte geel, besluiten we enkel oranje gebieden prioritair in te vullen
-- lbgp_2023.shp -\> polygonenkaart met de landbouwgebruikspercelen in 2023. Sinds 2023 worden grasbufferstroken apart ingetekend in de perceelsregistratie, onder de variabele "ecoscheme", met codes die beginnen met "BU..." 
+- geel_oranje.shp -\> polygonenkaart met de erosiegevoeligheidszones: enkel geel (erosiegevoeligheid: laag) en oranje (erosiegevoeligheid: medium) --\> owv de grote oppervlakte geel, besluiten we enkel oranje gebieden prioritair in te vullen
+- lbgp_2023.shp -\> polygonenkaart met de landbouwgebruikspercelen in 2023. Sinds 2023 worden grasbufferstroken apart ingetekend in de perceelsregistratie, onder de variabele "ecoscheme", met codes die beginnen met "BU..."
 
 ```{r bestanden_folders}
 
-studiegebied <- "kleine_nete"
+studiegebied <- "dommel"
 
 # Kies de bestanden die je nodig hebt
 # ecosysteem_2022.tif is steeds nodig als referentieraster
@@ -171,7 +171,7 @@ De regels verschillen voor waterlopen uit de VHA (**blauwe** lijnen en polygonen
   - Vervolgens moet er een extra veld (oever) gecreëerd worden dat aangeeft hoe breed de buffer moet zijn, volgens deze regels:
     - een **paarse** polygoon moet overal waarde 1 krijgen.
     - Een **blauwe** lijn of polygoon binnen **SBZ-H, gebiedstype GTOMSCH 2 of 3 of groene bestemmingen** (rbh code '03', '04' of '05') moet waarde 5 krijgen. Tenzij het aangrenzende landbouwperceel niet-nitraatgevoelige teelten bevat. Dan wordt de standaardwaarde 3 gehanteerd. (zie correctie in deel 3 van het oeverzonescript)
-    - Een **blauwe** lijn of polygoon binnen gebiedstype GTOMSCH 0 of 1 en buiten SBZ en groene bestemmingen moeten waarde 3 krijgen. 
+    - Een **blauwe** lijn of polygoon binnen gebiedstype GTOMSCH 0 of 1 en buiten SBZ en groene bestemmingen moeten waarde 3 krijgen.
   - Als alle polygonen een waarde hebben, moeten de polygonen omgezet worden naar een raster op basis van het veld 'oever' = de nieuwe waarde en het raster moet dezelfde extent hebben als het raster 'ecosysteem'.
 
 ### Deel 1: data paars, blauw_lijn en blauw_poly voorbereiden en samenvoegen
@@ -271,7 +271,7 @@ mapview(rivieren_rast, na.color = "transparent")
 
 ### Deel 3: watercellen verwijderen en correctie niet-nitraatgevoelige teelten
 
-Het rivierenraster heeft waardes 1, 3 of 5 voor de watercellen en NULL voor de niet-water cellen. In een volgende stap duiden we de cellen uit de ecosysteemkaart aan die een oeverzone hebben. Cellen uit rivierenraster die niet overlappen met cellen uit het raster ecosysteem die waarde 105, 801, 802, 901, 902 of 1001 hebben (= watercellen), moeten hun waarde (oever) behouden. Cellen uit het rivierenraster die wel overlappen met watercellen uit het rivierraster moeten waarde NULL krijgen. 
+Het rivierenraster heeft waardes 1, 3 of 5 voor de watercellen en NULL voor de niet-water cellen. In een volgende stap duiden we de cellen uit de ecosysteemkaart aan die een oeverzone hebben. Cellen uit rivierenraster die niet overlappen met cellen uit het raster ecosysteem die waarde 105, 801, 802, 901, 902 of 1001 hebben (= watercellen), moeten hun waarde (oever) behouden. Cellen uit het rivierenraster die wel overlappen met watercellen uit het rivierraster moeten waarde NULL krijgen.
 
 Daarna corrigeren we voor te grote oeverzones nabij niet-nitraatgevoelige teelten: waarde 5 wordt 3 op die plekken.
 
@@ -314,7 +314,7 @@ writeRaster(oever_fractie_kle, file.path(result_path,"oever_fractie_kle.tif"), o
 
 In elk scenario: streefdoel 15% KLE voor elke prioritaire zone. In scenario 1 en 2 is het totale streefdoel in landbouwgebied 10%, in scenario 3 is het streefdoel 10% in de ganse landbouwzone buiten de prioritair zone.
 
-### 3.1 Huidige fractie KLE bepalen 
+### 3.1 Huidige fractie KLE bepalen
 
 #### 3.1.1 stap 1: KLE-kaarten samenvoegen
 
@@ -357,6 +357,11 @@ writeRaster(kle_fractie_10m_tot, file.path(result_path,"kle_fractie_10m_tot.tif"
 ```
 
 #### 3.1.2 stap 2: enkel KLE's in landbouwgebied tellen mee
+
+Enkel KLE's in actief landbouwgebied (opgenomen in eenmalige perceelsregistratie EPR) tellen mee. Hoogstamboomgaarden, agroforestry en permanente gewassen worden uitgesloten van het landbouwgebied waarop KLE's kunnen staan. Volgens de berekeningen van JRC met LUCAS voldoen deze gebieden niet aan de voorwaarden om "landscape-features" te huisvesten. Ook bosranden voldoen niet aan de definitie van JRC.
+
+De nieuwe open natuur (code 302) die in elk scenario geplaatst wordt, telt niet mee als landbouwgebied.
+
 ```{r startkaart - huidig aandeel KLE stap 2}
 kle_fractie_10m_tot <- rast(file.path(result_path,"kle_fractie_10m_tot.tif"))
 
@@ -364,10 +369,11 @@ kle_fractie_10m_tot <- rast(file.path(result_path,"kle_fractie_10m_tot.tif"))
 # Enkel KLE's in landbouwgebied tellen mee voor huidige fractie KLE
 # KLE's liggen vaak tussen landbouwpercelen, op boscellen etc.
 # Een buffer rond de landbouwcellen zorgt ervoor dat de KLEs aan perceelsranden meetellen als ze nu als "unspecified" bos of houtkant of permanente gewassen gedefinieerd zijn in de ecosysteemkaart. Bosranden tellen niet mee.
-landbouw_codes <- c(201, 202, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry
+landbouw_codes <- c(201, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry of permanente gewassen (202 en 203) 
+hoogstam_codes <- c(9726, 9730, 9731) # ook hoogstamboomgaarden tellen niet mee als relevant landbouwgebied (zitten in klasse 301 van de ecosysteemkaart, ook in klasse 203 agroforestry, maar die nemen we sowieso niet mee)
 buffer_codes <- c(201, 202, 203, 204, 205, 210, 220, 230, 300, 301, 302, 330, 400, 404)
 
-landbouw_masker <- ifel(ecosysteem %in% landbouw_codes & !is.na(gewascode), 1, NA) # enkel landbouwgebied obv perceelsregistratie 2022
+landbouw_masker <- ifel(ecosysteem %in% landbouw_codes & !is.na(gewascode) & !(gewascode %in% hoogstam_codes), 1, NA) # enkel landbouwgebied obv perceelsregistratie 2022
 
 writeRaster(landbouw_masker, file.path(result_path, "landbouw_masker.tif"), overwrite = TRUE)
 # landbouw_masker2 <- ifel(ecosysteem %in% landbouw_codes, 1, NA)
@@ -476,16 +482,21 @@ writeRaster(start_10m_landbouw, file.path(result_path, "kle_fractie_gecorrigeerd
 
 #### 3.2.1 huidige fractie KLE bepalen stap 2 en totaal doel afbakenen
 
+Voorwaarden voor KLE in landbouwgebied blijven geldig. Aanvullend: grasland 302 telt enkel mee waar het geen natuurgrasland betreft: enkel als er een gewascode is uit de perceelsregistratie en als het niet gaat om nieuw geplaatst grasland in de scenario's.
+
 ```{r scen1 - deel 1 huidig aandeel KLE stap2 en doel}
 # --- 1.1  HUIDIGE AANDEEL KLE BEPALEN - STAP2 ---
 
 # Enkel KLE's in landbouwgebied tellen mee voor huidige fractie KLE
 # KLE's liggen vaak tussen landbouwpercelen, op boscellen etc.
 # Een buffer rond de landbouwcellen zorgt ervoor dat de KLEs aan perceelsranden meetellen als ze nu als "unspecified" bos of houtkant of permanente gewassen gedefinieerd zijn in de ecosysteemkaart. Bosranden tellen niet mee.
-landbouw_codes <- c(201, 202, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry = 203
+landbouw_codes <- c(201, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry of permanente gewassen (202 of 203)
 buffer_codes <- c(201, 202, 203, 204, 205, 210, 220, 230, 300, 301, 302, 330, 400, 404)
+hoogstam_codes <- c(9726, 9730, 9731)# ook hoogstamboomgaarden tellen niet mee als relevant landbouwgebied (zitten in klasse 301 van de ecosysteemkaart, ook in klasse 203 agroforestry (gewascode 9827), maar die nemen we sowieso niet mee)
 
-landbouw_masker <- ifel(tussenstap4_sc1 %in% landbouw_codes & !is.na(gewascode), 1, NA) # enkel landbouwgebied obv perceelsregistratie 2022
+# enkel landbouwgebied obv perceelsregistratie 2022 + nieuwe cellen 302 uitgesloten
+landbouw_masker <- ifel(tussenstap4_sc1 %in% landbouw_codes & !is.na(gewascode) & !(gewascode %in% hoogstam_codes) & !(tussenstap4_sc1 == 302 & ecosysteem != 302), 1, NA)
+
 landbouw_masker_buf <- terra::buffer(landbouw_masker, width = 10)
 landbouw_masker_buf <- ifel(landbouw_masker_buf, 1, 0)
 #mapview(landbouw_masker_buf, col = "red") + mapview(landbouw_masker, col = "blue") 
@@ -757,13 +768,13 @@ totaal_nieuwe_opp_m2 <- global(scen1_10m_corr2, "sum", na.rm = TRUE)$sum*100 # o
 cat("Doel: ", round(totaal_doel_opp/10000, 1), " ha\nGerealiseerd obv 10m cellen: ", round(totaal_nieuwe_opp_m2/10000, 1), " ha")
 
 ```
- 
+
 ### 3.3 Scenario 2 en 3: prioriteit gaat naar afstroomgebied en (gele en) oranje erosiezones
 
-Elke prioritaire deelzone (elk afstroomgebied per natuurgebied en het hele erosiegevoelige gebied) wordt apart opgevuld tot een totaal van 15% KLE per deelzone (niet per cel).
---> gele én oranje zones of enkel oranje meenemen?? Nu gaat het om een heel grote oppervlakte, test weinig het specifieke effect van die afstroomgebieden. --> voorlopig enkel oranje zones geselecteerd
+Elke prioritaire deelzone (elk afstroomgebied per natuurgebied en het hele erosiegevoelige gebied) wordt apart opgevuld tot een totaal van 15% KLE per deelzone (niet per cel). --\> gele én oranje zones of enkel oranje meenemen?? Nu gaat het om een heel grote oppervlakte, test weinig het specifieke effect van die afstroomgebieden. --\> voorlopig enkel oranje zones geselecteerd
 
 #### 3.3.1 Prioritair gebied afbakenen
+
 ```{r scen2 en 3 - deel1 voorbereiding}
 # --- 1. DATA VOORBEREIDING EN PRIORITAIR GEBIED AFBAKENEN ---
 
@@ -771,7 +782,7 @@ Elke prioritaire deelzone (elk afstroomgebied per natuurgebied en het hele erosi
 
 # geel_oranje inladen als SpatVect voor snelle verrastering
 geel_oranje <- geel_oranje %>%
-  filter(klasse_va %in% c("medium", "medium /c")) #voorlopig enkel oranje geselecteerd
+  dplyr::filter(klasse_va %in% c("medium", "medium /c")) #voorlopig enkel oranje geselecteerd
 geel_oranje <- vect(geel_oranje)
 geel_oranje <- project(geel_oranje, crs(ecosysteem))
 
@@ -809,16 +820,20 @@ mapview(prior_gebied) #+ mapview(geel_oranje_rast_fin, col = "blue")
 #### 3.3.2 Scenario 2
 
 ##### 3.3.2.1 huidige fractie KLE bepalen stap 2 en totaal doel afbakenen
+
 ```{r scen2 - deel 1 huidig aandeel KLE stap2 en doel}
 # --- 1.1  HUIDIGE AANDEEL KLE BEPALEN - STAP2 ---
 
 # Enkel KLE's in landbouwgebied tellen mee voor huidige fractie KLE
 # KLE's liggen vaak tussen landbouwpercelen, op boscellen etc.
 # Een buffer rond de landbouwcellen zorgt ervoor dat de KLEs aan perceelsranden meetellen als ze nu als "unspecified" bos of houtkant of permanente gewassen gedefinieerd zijn in de ecosysteemkaart, tenzij het bosranden zijn.
-landbouw_codes <- c(201, 202, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry
+landbouw_codes <- c(201, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry of permanente gewassen (codes 202 en 203)
 buffer_codes <- c(201, 202, 203, 204, 205, 210, 220, 230, 300, 301, 302, 330, 400, 404)
+hoogstam_codes <- c(9726, 9730, 9731) # ook hoogstamboomgaarden tellen niet mee als relevant landbouwgebied (zitten in klasse 301 van de ecosysteemkaart, gewascode 9827 zit in klasse 203 agroforestry, die nemen we sowieso niet mee)
 
-landbouw_masker <- ifel(tussenstap4_sc2 %in% landbouw_codes & !is.na(gewascode), 1, NA) # enkel landbouwgebied obv perceelsregistratie 2022
+# enkel landbouwgebied obv perceelsregistratie 2022 + nieuwe cellen 302 uitgesloten
+landbouw_masker <- ifel(tussenstap4_sc2 %in% landbouw_codes & !is.na(gewascode) & !(gewascode %in% hoogstam_codes) & !(tussenstap4_sc2 == 302 & ecosysteem != 302), 1, NA)
+
 landbouw_masker_buf <- terra::buffer(landbouw_masker, width = 10)
 landbouw_masker_buf <- ifel(landbouw_masker_buf, 1, 0)
 #mapview(landbouw_masker_buf, col = "red") + mapview(landbouw_masker, col = "blue") 
@@ -897,6 +912,7 @@ cat("Doel in landbouwzone scenario 2 ovb ha-cellen:", totaal_doel_opp2, "ha\nTek
 ```
 
 ##### 3.3.2.2 Prioritair gebied invullen - tot 15% KLE per deelzone
+
 ```{r scen2 - deel2 prioriteit invullen}
 # --- 2. PRIORITEIT: DEELAFSTROOMGEBIEDEN EN GELE/ORANJE EROSIEPERCELEN (15% DOEL PER GEBIED)---
 prior_01 <- ifel(prior_gebied > 0, 1, 0)
@@ -951,8 +967,8 @@ for (i in unieke_ids) {
     factor_lokaal <- min(1, tekort_lokaal / totaal_potentieel_lokaal)
     tekort_lokaal_fin <- potentieel_lokaal * factor_lokaal
       # Melding (optioneel)
-  if(tekort_lokaal > totaal_potentieel_lokaal) {
-    cat("Let op: Het lokale doel van", perc*100, "is fysiek onmogelijk. Alle hectares zijn aangevuld tot max", perc*100, ".")
+  if(round(tekort_lokaal, 1) > round(totaal_potentieel_lokaal, 1)) {
+    cat("Let op: Het lokale doel van", perc*100, " % is fysiek onmogelijk. Alle hectares zijn aangevuld tot max", perc*100, "%.\n")
   }
     
     # Voeg dit lokale resultaat toe aan het cumulatieve raster
@@ -1004,7 +1020,7 @@ geplaatst_rest <- global(tekort_rest_fin, "sum", na.rm = TRUE)$sum
 cat("Doel: ", resterend_budget, " ha\nGerealiseerd: ", geplaatst_rest, " ha")
 ```
 
-#### 3.3.2.4 Resultaat op 100m en 10m resolutie
+##### 3.3.2.4 Resultaat op 100m en 10m resolutie
 
 ```{r scen 2 - deel4 resultaat}
 # --- 4. FINALE KAART ---
@@ -1147,19 +1163,24 @@ totaal_nieuwe_opp_m2 <- global(scen2_10m_corr2, "sum", na.rm = TRUE)$sum*100 # o
 cat("Doel: ", round(totaal_doel_opp/10000, 1), " ha\nGerealiseerd obv 10m cellen: ", round(totaal_nieuwe_opp_m2/10000, 1), " ha")
 
 ```
- 
+
 #### 3.3.3 Scenario 3 - versie bos
+
 ##### 3.3.3.1 huidige fractie KLE bepalen stap 2
+
 ```{r scen3_bos - deel 1 huidig aandeel KLE stap2}
 # --- 1.1  HUIDIGE AANDEEL KLE BEPALEN - STAP2 ---
 
 # Enkel KLE's in landbouwgebied tellen mee voor huidige fractie KLE
 # KLE's liggen vaak tussen landbouwpercelen, op boscellen etc.
 # Een buffer rond de landbouwcellen zorgt ervoor dat de KLEs aan perceelsranden meetellen als ze nu als "unspecified" bos of houtkant of permanente gewassen gedefinieerd zijn in de ecosysteemkaart. Bosranden tellen niet mee.
-landbouw_codes <- c(201, 202, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry
+landbouw_codes <- c(201, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry of permanente gewassen (codes 202 en 203)
 buffer_codes <- c(201, 202, 203, 204, 205, 210, 220, 230, 300, 301, 302, 330, 400, 404)
+hoogstam_codes <- c(9726, 9730, 9731) # ook hoogstamboomgaarden tellen niet mee als relevant landbouwgebied (zitten in klasse 301 van de ecosysteemkaart, gewascode 9827 zit in klasse 203 agroforestry, die nemen we sowieso niet mee)
 
-landbouw_masker <- ifel(tussenstap4_sc3_bos %in% landbouw_codes & !is.na(gewascode), 1, NA) # enkel landbouwgebied obv perceelsregistratie 2022
+# enkel landbouwgebied obv perceelsregistratie 2022 + nieuwe cellen 302 uitgesloten
+landbouw_masker <- ifel(tussenstap4_sc3_bos %in% landbouw_codes & !is.na(gewascode) & !(gewascode %in% hoogstam_codes) & !(tussenstap4_sc3_bos == 302 & ecosysteem != 302), 1, NA)
+
 landbouw_masker_buf <- terra::buffer(landbouw_masker, width = 10)
 landbouw_masker_buf <- ifel(landbouw_masker_buf, 1, 0)
 #mapview(landbouw_masker_buf, col = "red") + mapview(landbouw_masker, col = "blue") 
@@ -1223,6 +1244,7 @@ writeRaster(start_10m_landbouw, file.path(result_path, "kle_fractie_gecorrigeerd
 ```
 
 ##### 3.3.3.2 Prioritair gebied invullen - tot 15% KLE per deelzone
+
 ```{r scen3_bos - deel2 prioriteit invullen}
 # --- 2. PRIORITEIT: DEELAFSTROOMGEBIEDEN EN GELE/ORANJE EROSIEPERCELEN (15% DOEL PER GEBIED)---
 
@@ -1265,7 +1287,7 @@ for (i in unieke_ids) {
     factor_lokaal <- min(1, tekort_lokaal / totaal_potentieel_lokaal)
     tekort_lokaal_fin <- potentieel_lokaal * factor_lokaal
       # Melding (optioneel)
-  if(tekort_lokaal > totaal_potentieel_lokaal) {
+  if(round(tekort_lokaal, 1) > round(totaal_potentieel_lokaal, 1)) {
     message("Let op: Het lokale doel van 15% is fysiek onmogelijk. Alle hectares zijn aangevuld tot max 15%.")
   }
     
@@ -1326,7 +1348,7 @@ geplaatst_rest <- global(tekort_rest_fin, "sum", na.rm = TRUE)$sum
 cat("Doel: ", tekort_rest, " ha\nGerealiseerd: ", geplaatst_rest, " ha")
 ```
 
-#### 3.3.3.4 Resultaat op 100m en 10m resolutie
+##### 3.3.3.4 Resultaat op 100m en 10m resolutie
 
 ```{r scen3_bos - deel4 resultaat}
 # --- 4. FINALE KAART ---
@@ -1453,10 +1475,13 @@ cat("Doel prioritair gebied obv 10m cellen: ", round(totaal_prior_doel_m2/10000,
 # Enkel KLE's in landbouwgebied tellen mee voor huidige fractie KLE
 # KLE's liggen vaak tussen landbouwpercelen, op boscellen etc.
 # Een buffer rond de landbouwcellen zorgt ervoor dat de KLEs aan perceelsranden meetellen als ze nu als "unspecified" bos of houtkant of permanente gewassen gedefinieerd zijn in de ecosysteemkaart. Bosranden tellen niet mee.
-landbouw_codes <- c(201, 202, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry = 203
+landbouw_codes <- c(201, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry of permanente gewassen (codes 202 en 203)
 buffer_codes <- c(201, 202, 203, 204, 205, 210, 220, 230, 300, 301, 302, 330, 400, 404)
+hoogstam_codes <- c(9726, 9730, 9731) # ook hoogstamboomgaarden tellen niet mee als relevant landbouwgebied (zitten in klasse 301 van de ecosysteemkaart, gewascode 9827 zit in klasse 203, die nemen we sowieso niet mee)
 
-landbouw_masker <- ifel(tussenstap4_sc3_gras %in% landbouw_codes & !is.na(gewascode), 1, NA) # enkel landbouwgebied obv perceelsregistratie 2022
+# enkel landbouwgebied obv perceelsregistratie 2022 + nieuwe cellen 302 uitgesloten
+landbouw_masker <- ifel(tussenstap4_sc3_gras %in% landbouw_codes & !is.na(gewascode) & !(gewascode %in% hoogstam_codes) & !(tussenstap4_sc3_gras == 302 & ecosysteem != 302), 1, NA)
+
 landbouw_masker_buf <- terra::buffer(landbouw_masker, width = 10)
 landbouw_masker_buf <- ifel(landbouw_masker_buf, 1, 0)
 #mapview(landbouw_masker_buf, col = "red") + mapview(landbouw_masker, col = "blue") 
@@ -1521,6 +1546,7 @@ writeRaster(start_10m_landbouw, file.path(result_path, "kle_fractie_gecorrigeerd
 ```
 
 ##### 3.3.4.2 Prioritair gebied invullen - tot 15% KLE per deelzone
+
 ```{r scen3_gras - deel2 prioriteit invullen}
 # --- 2. PRIORITEIT: DEELAFSTROOMGEBIEDEN EN GELE/ORANJE EROSIEPERCELEN (15% DOEL PER GEBIED)---
 
@@ -1563,7 +1589,7 @@ for (i in unieke_ids) {
     factor_lokaal <- min(1, tekort_lokaal / totaal_potentieel_lokaal)
     tekort_lokaal_fin <- potentieel_lokaal * factor_lokaal
       # Melding (optioneel)
-  if(tekort_lokaal > totaal_potentieel_lokaal) {
+  if(round(tekort_lokaal, 1) > round(totaal_potentieel_lokaal, 1)) {
     message("Let op: Het lokale doel van 15% is fysiek onmogelijk. Alle hectares zijn aangevuld tot max 15%.")
   }
     
@@ -1624,7 +1650,7 @@ geplaatst_rest <- global(tekort_rest_fin, "sum", na.rm = TRUE)$sum
 cat("Doel: ", tekort_rest, " ha\nGerealiseerd: ", geplaatst_rest, " ha")
 ```
 
-#### 3.3.4.4 Resultaat op 100m en 10m resolutie
+##### 3.3.4.4 Resultaat op 100m en 10m resolutie
 
 ```{r scen3_gras - deel4 resultaat}
 # --- 4. FINALE KAART ---
@@ -1753,10 +1779,14 @@ cat("Doel prioritair gebied obv 10m cellen: ", round(totaal_prior_doel_m2/10000,
 # Enkel KLE's in landbouwgebied tellen mee voor huidige fractie KLE
 # KLE's liggen vaak tussen landbouwpercelen, op boscellen etc.
 # Een buffer rond de landbouwcellen zorgt ervoor dat de KLEs aan perceelsranden meetellen als ze nu als "unspecified" bos of houtkant of permanente gewassen gedefinieerd zijn in de ecosysteemkaart. Bosranden tellen niet mee.
-landbouw_codes <- c(201, 202, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry
+landbouw_codes <- c(201, 204, 205, 210, 220, 230, 300, 301, 302, 330) # geen agroforestry of permanente gewassen (codes 202 en 203)
 buffer_codes <- c(201, 202, 203, 204, 205, 210, 220, 230, 300, 301, 302, 330, 400, 404)
 
-landbouw_masker <- ifel(tussenstap4_sc3_75 %in% landbouw_codes & !is.na(gewascode), 1, NA) # enkel landbouwgebied obv perceelsregistratie 2022
+hoogstam_codes <- c(9726, 9730, 9731) # ook hoogstamboomgaarden tellen niet mee als relevant landbouwgebied (zitten in klasse 301 van de ecosysteemkaart, gewascode 9827 zit in klasse 203, die nemen we sowieso niet mee)
+
+# enkel landbouwgebied obv perceelsregistratie 2022 + nieuwe cellen 302 uitgesloten
+landbouw_masker <- ifel(tussenstap4_sc3_75 %in% landbouw_codes & !is.na(gewascode) & !(gewascode %in% hoogstam_codes) & !(tussenstap4_sc3_75 == 302 & ecosysteem != 302), 1, NA)
+
 landbouw_masker_buf <- terra::buffer(landbouw_masker, width = 10)
 landbouw_masker_buf <- ifel(landbouw_masker_buf, 1, 0)
 #mapview(landbouw_masker_buf, col = "red") + mapview(landbouw_masker, col = "blue") 
@@ -1865,7 +1895,7 @@ for (i in unieke_ids) {
     factor_lokaal <- min(1, tekort_lokaal / totaal_potentieel_lokaal)
     tekort_lokaal_fin <- potentieel_lokaal * factor_lokaal
       # Melding (optioneel)
-  if(tekort_lokaal > totaal_potentieel_lokaal) {
+  if(round(tekort_lokaal, 1) > round(totaal_potentieel_lokaal, 1)) {
     message("Let op: Het lokale doel van 15% is fysiek onmogelijk. Alle hectares zijn aangevuld tot max 15%.")
   }
     
@@ -1926,7 +1956,7 @@ geplaatst_rest <- global(tekort_rest_fin, "sum", na.rm = TRUE)$sum
 cat("Doel: ", tekort_rest, " ha\nGerealiseerd: ", geplaatst_rest, " ha")
 ```
 
-#### 3.3.5.4 Resultaat op 100m en 10m resolutie
+##### 3.3.5.4 Resultaat op 100m en 10m resolutie
 
 ```{r scen3_75 - deel4 resultaat}
 # --- 4. FINALE KAART ---
