@@ -97,6 +97,7 @@ natuur_nat <- c(320, 410, 420, 701, 702, 901, 902)
 ```
 
 ### 2.2 Droog bos
+
 ```{r figuur bos droog}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -197,6 +198,7 @@ ggsave(
 ```
 
 ### 2.3 Open natuur
+
 ```{r figuur open natuur}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -297,6 +299,7 @@ ggsave(
 ```
 
 ### 2.4 Nat bos
+
 ```{r figuur bos nat}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -397,6 +400,7 @@ ggsave(
 ```
 
 ### 2.5 Natte open natuur
+
 ```{r figuur open natuur nat}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -497,6 +501,7 @@ ggsave(
 ```
 
 ### 2.6 Groen in urbaan
+
 ```{r figuur groen in urbaan}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -614,13 +619,14 @@ for (i in seq_along(scenario_files)) {
   
   # Totale opp in het ganse gebied
   totaal_natuur <- global(natuur_raster, fun = "sum", na.rm = TRUE)$sum
+  nieuwe_kle <- totaal_natuur - totaal_start
   
   # Uitgedrukt als percentage van opp in de startkaart
-  totaal_natuur_pc <- totaal_natuur/totaal_start*100
+  totaal_natuur_pc <- nieuwe_kle/totaal_start*100
  
   resultaten[[i]] <- data.frame(
     Scenario = scenario_namen[i],
-    Totaal_opp = totaal_natuur,
+    Totaal_opp = nieuwe_kle,
     Totaal_pc = totaal_natuur_pc
   )
 }
@@ -692,6 +698,7 @@ ggsave(
 ```
 
 ### 2.8 Totale oppervlakte natuur
+
 ```{r figuur totale opp}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -788,6 +795,7 @@ ggsave(
 ```
 
 ### 2.9 Totale oppervlakte natte natuur
+
 ```{r figuur totale opp natte natuur}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -891,6 +899,7 @@ ggsave(
 ```
 
 ### 2.10 Totale oppervlakte droge natuur
+
 ```{r figuur totale opp droge natuur}
 # =========================================
 # STAP 2: resultaten klaarmaken voor ggplot
@@ -994,6 +1003,7 @@ ggsave(
 ```
 
 ### 2.11 Kaart nieuwe natuur + infiltratie en dedrainage
+
 ```{r kaart nieuwe natuur}
 #=============================
 # Stap 1 Voorbereiding
@@ -1486,6 +1496,7 @@ ggsave(
 ```
 
 ### 2.12 Kaart nieuwe natuur samengevoegd + infiltratie en dedrainage
+
 ```{r kaart nieuwe natuur - samengevoegde categorieën}
 #=============================
 # Stap 1 Voorbereiding
@@ -1542,7 +1553,7 @@ p <- ggplot() +
   # Basislaag = nieuwe natuurraster
   geom_spatraster(data = scen1_kaart) +
   scale_fill_manual(
-    values = c("1" = inbo_groen, 
+    values = c("1" = inbo_steun_geelgroen, 
                "2" = inbo_steun_blauw, 
                "3" = inbo_rood 
                ),
@@ -1652,7 +1663,7 @@ p <- ggplot() +
   # Basislaag = nieuwe natuurraster
   geom_spatraster(data = scen2_kaart) +
   scale_fill_manual(
-    values = c("1" = inbo_groen, 
+    values = c("1" = inbo_steun_geelgroen, 
                "2" = inbo_steun_blauw, 
                "3" = inbo_rood 
                ),
@@ -1763,7 +1774,7 @@ p <- ggplot() +
   # Basislaag = nieuwe natuurraster
   geom_spatraster(data = scen3_kaart_bos) +
   scale_fill_manual(
-    values = c("1" = inbo_groen, 
+    values = c("1" = inbo_steun_geelgroen, 
                "2" = inbo_steun_blauw, 
                "3" = inbo_rood 
                ),
@@ -1835,7 +1846,7 @@ p <- ggplot() +
   # Basislaag = nieuwe natuurraster
   geom_spatraster(data = scen3_kaart_gras) +
   scale_fill_manual(
-    values = c("1" = inbo_groen, 
+    values = c("1" = inbo_steun_geelgroen, 
                "2" = inbo_steun_blauw, 
                "3" = inbo_rood 
                ),
@@ -1892,7 +1903,8 @@ ggsave(
 
 ```
 
-### 2.13 Kaart nieuwe natuur samengevoegd 
+### 2.13 Kaart nieuwe natuur samengevoegd
+
 ```{r kaart nieuwe natuur - samengevoegde categorieën, zonder infiltr en dedrain}
 #=============================
 # Stap 1 Voorbereiding
@@ -2205,6 +2217,7 @@ ggsave(
 ```
 
 ### 2.14 Kaart dedrainage en infiltratie
+
 ```{r kaart dedrainage en infiltratie apart}
 
 # ---Scenario 1 kaart-------
@@ -2502,6 +2515,7 @@ ggsave(
 ```
 
 ### 2.15 Kaart KLE
+
 ```{r kaart kle}
 
 # ---Scenario 1 kaart-------
@@ -2778,44 +2792,129 @@ ggsave(
 ### 2.16 Totale oppervlakte nieuwe natuur + omzettingen incl dedrainage en infiltratie
 
 ```{r figuur totale oppervlakte met omzettingen}
+# ==========================================
+# STAP 1: Kaarten aanmaken
+# ==========================================
+# startkaarten
 start_natuur <- ifel(start_ecosysteem %in% natuur & start_kle == 0, 1, 0)
 start_natuur_droog <- ifel(start_ecosysteem %in% natuur_droog & start_kle == 0, 1, 0)
 start_natuur_nat <- ifel(start_ecosysteem %in% natuur_nat & start_kle == 0, 1, 0)
 
-scen1_droog_nieuw <- ifel(scen1 %in% natuur_droog & scen1_kle == 0 & start_natuur == 0, 1, 0)
+start_bos_droog <- ifel(start_ecosysteem %in% bos_droog & start_kle == 0, 1, 0)
+start_bos_nat <- ifel(start_ecosysteem %in% bos_nat & start_kle == 0, 1, 0)
+
+start_open_droog <- ifel(start_ecosysteem %in% open_natuur_droog & start_kle == 0, 1, 0)
+start_open_nat <- ifel(start_ecosysteem %in% open_natuur_nat & start_kle == 0, 1, 0)
+
+# kaarten droge natuur
+scen1_droog_nieuw <- ifel(scen1 %in% natuur_droog & scen1_kle == 0 & start_natuur == 0 , 1, 0)
 scen2_droog_nieuw <- ifel(scen2 %in% natuur_droog & scen2_kle == 0 & start_natuur == 0, 1, 0)
 scen3_bos_droog_nieuw <- ifel(scen3_bos %in% natuur_droog & scen3_bos_kle == 0 & start_natuur == 0, 1, 0)
 scen3_gras_droog_nieuw <- ifel(scen3_gras %in% natuur_droog & scen3_gras_kle == 0 & start_natuur == 0, 1, 0)
 
-scen1_droog_omz <- ifel(scen1 %in% natuur_droog & scen1_kle == 0 & start_natuur == 1 & start_natuur_droog == 0, 2, 0)
-scen2_droog_omz <- ifel(scen2 %in% natuur_droog & scen2_kle == 0 & start_natuur == 1 & start_natuur_droog == 0, 2, 0)
-scen3_bos_droog_omz <- ifel(scen3_bos %in% natuur_droog & scen3_bos_kle == 0 & start_natuur == 1 & start_natuur_droog == 0, 2, 0)
-scen3_gras_droog_omz <- ifel(scen3_gras %in% natuur_droog & scen3_gras_kle == 0 & start_natuur == 1 & start_natuur_droog == 0, 2, 0)
+scen1_droog_omz <- ifel((scen1 %in% bos_droog 
+                         & scen1_kle == 0 
+                         & start_natuur == 1 
+                         & start_bos_droog == 0)
+                        | (scen1 %in% open_natuur_droog
+                           & scen1_kle == 0 
+                           & start_natuur == 1 
+                           & start_open_droog == 0),
+                        2, 0)
+scen2_droog_omz <- ifel((scen2 %in% bos_droog 
+                         & scen2_kle == 0 
+                         & start_natuur == 1 
+                         & start_bos_droog == 0)
+                        | (scen2 %in% open_natuur_droog
+                           & scen2_kle == 0 
+                           & start_natuur == 1 
+                           & start_open_droog == 0),
+                        2, 0)
+scen3_bos_droog_omz <- ifel((scen3_bos %in% bos_droog 
+                         & scen3_bos_kle == 0 
+                         & start_natuur == 1 
+                         & start_bos_droog == 0)
+                        | (scen3_bos %in% open_natuur_droog
+                           & scen3_bos_kle == 0 
+                           & start_natuur == 1 
+                           & start_open_droog == 0),
+                        2, 0)
+scen3_gras_droog_omz <- ifel((scen3_gras %in% bos_droog 
+                             & scen3_gras_kle == 0 
+                             & start_natuur == 1 
+                             & start_bos_droog == 0)
+                            | (scen3_gras %in% open_natuur_droog
+                               & scen3_gras_kle == 0 
+                               & start_natuur == 1 
+                               & start_open_droog == 0),
+                            2, 0)
 
+# kaarten natte natuur
 scen1_nat_nieuw <- ifel(scen1 %in% natuur_nat & scen1_kle == 0 & start_natuur == 0, 3, 0)
 scen2_nat_nieuw <- ifel(scen2 %in% natuur_nat & scen2_kle == 0 & start_natuur == 0, 3, 0)
 scen3_bos_nat_nieuw <- ifel(scen3_bos %in% natuur_nat & scen3_bos_kle == 0 & start_natuur == 0, 3, 0)
 scen3_gras_nat_nieuw <- ifel(scen3_gras %in% natuur_nat & scen3_gras_kle == 0 & start_natuur == 0, 3, 0)
 
-scen1_nat_omz <- ifel(scen1 %in% natuur_nat & scen1_kle == 0 & start_natuur == 1 & start_natuur_nat == 0, 4, 0)
-scen2_nat_omz <- ifel(scen2 %in% natuur_nat & scen2_kle == 0 & start_natuur == 1 & start_natuur_nat == 0, 4, 0)
-scen3_bos_nat_omz <- ifel(scen3_bos %in% natuur_nat & scen3_bos_kle == 0 & start_natuur == 1 & start_natuur_nat == 0, 4, 0)
-scen3_gras_nat_omz <- ifel(scen3_gras %in% natuur_nat & scen3_gras_kle == 0 & start_natuur == 1 & start_natuur_nat == 0, 4, 0)
+scen1_nat_omz <- ifel((scen1 %in% bos_nat 
+                       & scen1_kle == 0 
+                       & start_natuur == 1 
+                       & start_bos_nat == 0)
+                      | (scen1 %in% open_natuur_nat
+                         & scen1_kle == 0 
+                         & start_natuur == 1 
+                         & start_open_nat == 0),
+                      4, 0)
+scen2_nat_omz <- ifel((scen2 %in% bos_nat 
+                       & scen2_kle == 0 
+                       & start_natuur == 1 
+                       & start_bos_nat == 0)
+                      | (scen2 %in% open_natuur_nat
+                         & scen2_kle == 0 
+                         & start_natuur == 1 
+                         & start_open_nat == 0),
+                      4, 0)
+scen3_bos_nat_omz <- ifel((scen3_bos %in% bos_nat 
+                       & scen3_bos_kle == 0 
+                       & start_natuur == 1 
+                       & start_bos_nat == 0)
+                      | (scen3_bos %in% open_natuur_nat
+                         & scen3_bos_kle == 0 
+                         & start_natuur == 1 
+                         & start_open_nat == 0),
+                      4, 0)
+scen3_gras_nat_omz <- ifel((scen3_gras %in% bos_nat 
+                           & scen3_gras_kle == 0 
+                           & start_natuur == 1 
+                           & start_bos_nat == 0)
+                          | (scen3_gras %in% open_natuur_nat
+                             & scen3_gras_kle == 0 
+                             & start_natuur == 1 
+                             & start_open_nat == 0),
+                          4, 0)
 
+# kaarten urbaan groen
 scen1_urbaan <- ifel(scen1 %in% groen_urbaan & start_natuur == 0, 5, 0)
 scen2_urbaan <- ifel(scen2 %in% groen_urbaan & start_natuur == 0, 5, 0)
 scen3_bos_urbaan <- ifel(scen3_bos %in% groen_urbaan & start_natuur == 0, 5, 0)
 scen3_gras_urbaan <- ifel(scen3_gras %in% groen_urbaan & start_natuur == 0, 5, 0)
 
-
+# kaarten totaal nieuwe natuur (excl kle)
 scen1_totaal <- scen1_droog_nieuw + scen1_droog_omz + scen1_nat_nieuw + scen1_nat_omz + scen1_urbaan
 scen2_totaal <- scen2_droog_nieuw + scen2_droog_omz + scen2_nat_nieuw + scen2_nat_omz + scen2_urbaan
 scen3_bos_totaal <- scen3_bos_droog_nieuw + scen3_bos_droog_omz + scen3_bos_nat_nieuw + scen3_bos_nat_omz + scen3_bos_urbaan
 scen3_gras_totaal <- scen3_gras_droog_nieuw + scen3_gras_droog_omz + scen3_gras_nat_nieuw + scen3_gras_nat_omz + scen3_gras_urbaan
 
+# kaarten infiltratie en dedrainage
 scen3_infilt_leeg <- ifel(!is.na(scen3_infilt), 0, scen3_infilt)
 scen3_dedrain_leeg <- ifel(!is.na(scen3_dedrain), 0, scen3_dedrain)
 
+# totale opp kle in startkaart
+start_kle_totaal <- global(start_kle, fun = "sum", na.rm = TRUE)$sum/100
+
+# ==========================================
+# STAP 2: tabel opmaken
+# ==========================================
+# 1. kaartenlijsten aanmaken
 natuur_lijst <- list(scen1_totaal, scen2_totaal, scen3_gras_totaal, scen3_bos_totaal)
 kle_lijst <- list(scen1_kle, scen2_kle, scen3_gras_kle, scen3_bos_kle)
 inf_lijst <- list(scen1_infilt, scen2_infilt, scen3_infilt_leeg, scen3_infilt_leeg)
@@ -2823,7 +2922,7 @@ dedr_lijst <- list(scen1_dedrain, scen2_dedrain, scen3_dedrain_leeg, scen3_dedra
 
 scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
 
-# 3. functie voor berekening per scenario in totale waarde (ton DS)
+# 2. functie voor berekening per scenario in totale waarde
 bereken_scenario <- function(natuur_raster, kle_raster, infiltratie_raster, dedrainage_raster, naam) {
   
   # A. som per natuurtype (codes 1 t/m 5)
@@ -2842,7 +2941,8 @@ bereken_scenario <- function(natuur_raster, kle_raster, infiltratie_raster, dedr
   
   # B. som kle
   opp_kle <- global(kle_raster, fun = "sum", na.rm = TRUE)$sum/100
-  df_kle <- data.frame(type = "kle", waarde = opp_kle)
+  opp_nieuw_kle <- opp_kle - start_kle_totaal
+  df_kle <- data.frame(type = "kle", waarde = opp_nieuw_kle)
   
   # C. som infiltratievoorziening
   opp_inf <- global(infiltratie_raster, fun = "sum", na.rm = TRUE)$sum/100
@@ -2860,13 +2960,13 @@ bereken_scenario <- function(natuur_raster, kle_raster, infiltratie_raster, dedr
   return(res_scenario)
 }
 
-# 4. voer de berekening uit voor elk scenario
+# 3. voer de berekening uit voor elk scenario
 resultaten <- list()
 for (i in seq_along(natuur_lijst)) {
   resultaten[[i]] <- bereken_scenario(natuur_lijst[[i]], kle_lijst[[i]], inf_lijst[[i]], dedr_lijst[[i]], scenario_namen[i])
 }
 
-# 5. voeg de resultaten samen op basis van de referentietabel (voor juiste volgorde)
+# 3. voeg de resultaten samen op basis van de referentietabel (voor juiste volgorde)
 df_totaal_incl_omzetting <- resultaten[1] |> 
   bind_rows(resultaten[2]) %>%
   bind_rows(resultaten[3]) %>%
@@ -2967,6 +3067,7 @@ ggsave(
 ```
 
 ### 2.17 Totale oppervlakte nieuwe natuur + omzettingen
+
 ```{r figuur totale oppervlakte met omzettingen, zonder dedrainage en infiltratie}
 df_totaal_natuur <- df_totaal_incl_omzetting |> 
   dplyr::filter(!type %in% c("infiltratie", "dedrainage")) 
@@ -3070,10 +3171,12 @@ start_kle <- rast(file.path(result_path, "kle_fractie_gecorrigeerd_start.tif"))
 scen1_dedrain <- rast(file.path(result_path, "sc1_dedrain_cellen.tif"))
 scen2_dedrain <- rast(file.path(result_path, "sc2_dedrain_cellen.tif"))
 scen3_dedrain <- rast(file.path(result_path, "sc3_dedrain_cellen_25.tif"))
+start_dedrain <- rast(scen1_dedrain, vals = 0)
 
 scen1_infilt <- rast(file.path(result_path, "sc1_infilt_cellen.tif"))
 scen2_infilt <- rast(file.path(result_path, "sc2_infilt_cellen.tif"))
 scen3_infilt <- rast(file.path(result_path, "sc3_25_infilt_cellen.tif"))
+start_infilt <- rast(scen1_infilt, vals = 0)
 
 scen1_overstroming <- rast(file.path(result_path,"overstromingsdiepte_sc1.tif"))
 scen1_overstroming_01 <- ifel(is.na(scen1_overstroming), 0, 1)
@@ -3081,6 +3184,8 @@ scen2_overstroming <- rast(file.path(result_path,"overstromingsdiepte_sc2.tif"))
 scen2_overstroming_01 <- ifel(is.na(scen2_overstroming), 0, 1)
 scen3_overstroming <- rast(file.path(result_path,"overstromingsdiepte_sc3.tif"))
 scen3_overstroming_01 <- ifel(is.na(scen3_overstroming), 0, 1)
+start_overstroming <- rast(file.path(data_path,"overstromingsdiepte_t10_flu_plu.tif"))
+start_overstroming_01 <- ifel(is.na(start_overstroming), 0, 1)
 
 voedingsgebied <- rast(file.path(result_path,"voedingsgebied_combi.tif")) |> 
   as.factor() 
@@ -3141,53 +3246,42 @@ scen3_gras_urbaan <- ifel(scen3_gras %in% groen_urbaan & start_urbaan == 0, 5, 0
 
 scen1_lu <- scen1_bos + scen1_open + scen1_bos_nat + scen1_open_nat + 
   scen1_urbaan 
-scen1_lu <- ifel(scen1_lu == 0, NA, scen1_lu) |> 
-  as.factor()
-
 scen2_lu <- scen2_bos + scen2_open + scen2_bos_nat + scen2_open_nat + 
   scen2_urbaan 
-scen2_lu <- ifel(scen2_lu == 0, NA, scen2_lu) |> 
-  as.factor()
-
 scen3_bos_lu <- scen3_bos_bos + scen3_bos_open + scen3_bos_bos_nat + scen3_bos_open_nat + 
   scen3_bos_urbaan 
-scen3_bos_lu <- ifel(scen3_bos_lu == 0, NA, scen3_bos_lu) |> 
-  as.factor()
-
 scen3_gras_lu <- scen3_gras_bos + scen3_gras_open + scen3_gras_bos_nat + scen3_gras_open_nat + 
   scen3_gras_urbaan 
-scen3_gras_lu <- ifel(scen3_gras_lu == 0, NA, scen3_gras_lu) |> 
-  as.factor()
-
 start_lu <- start_bos + start_open + start_bos_nat + start_open_nat + 
   start_urbaan 
-start_lu <- ifel(start_lu == 0, NA, start_lu) |> 
-  as.factor()
 
+start_totaal <- rast(scen1_totaal, vals = 0)
 # ==========================================
 # STAP 2: oppervlaktes per lu berekenen
 # ==========================================
 # 1. kaarten groeperen in lijsten
 lu_lijst <- list(scen1_lu, scen2_lu, scen3_bos_lu, scen3_gras_lu, start_lu)
+lu_lijst_omz <- list(scen1_totaal, scen2_totaal, scen3_bos_totaal, scen3_gras_totaal, start_totaal) # eerst 2.17 laten lopen
 kle_lijst <- list(scen1_kle, scen2_kle, scen3_bos_kle, scen3_gras_kle, start_kle)
-inf_lijst <- list(scen1_infilt, scen2_infilt, scen3_infilt, scen3_infilt)
-dedr_lijst <- list(scen1_dedrain, scen2_dedrain, scen3_dedrain, scen3_dedrain)
-overstr_lijst <- list(scen1_overstroming_01, scen2_overstroming_01, scen3_overstroming_01, scen3_overstroming_01)
+inf_lijst <- list(scen1_infilt, scen2_infilt, scen3_infilt, scen3_infilt, start_infilt)
+dedr_lijst <- list(scen1_dedrain, scen2_dedrain, scen3_dedrain, scen3_dedrain, start_dedrain)
+overstr_lijst <- list(scen1_overstroming_01, scen2_overstroming_01, scen3_overstroming_01, scen3_overstroming_01, start_overstroming_01)
 
 # 2. referentietabel met gewenste deelindicatoren in de juiste volgorde
 ref_tabel <- data.frame(
   deelindicator = c(
-    "lu_droog_bos", "lu_droog_open", "lu_nat_bos", "lu_nat_open", "lu_urbaan", "lu_kle_afstroom", "lu_kle_rest", "lu_infiltratie_voeding", "lu_infiltratie_rest", "lu_dedrainage_voeding", "lu_dedrainage_rest", "lu_voeding", "lu_afstroom", "lu_overstroming", "lu_hag" 
+    "lu_droog_bos", "lu_droog_open", "lu_nat_bos", "lu_nat_open", "lu_urbaan", "lu_droog_nieuw", "lu_droog_omgezet", "lu_nat_nieuw", "lu_nat_omgezet", "lu_kle_nieuw", "lu_kle_afstroom", "lu_kle_rest", "lu_infiltratie_voeding", "lu_infiltratie_rest", "lu_dedrainage_voeding", "lu_dedrainage_rest", "lu_voeding", "lu_afstroom", "lu_overstroming", "lu_hag" 
   )
 )
 
 # 3. functie voor berekening per scenario in totale waarde (ton DS)
-bereken_scenario <- function(lu_raster, afstroom_raster, voeding_raster, hag_raster, kle_raster, infiltratie_raster, dedrainage_raster, overstroming_raster, naam_kolom) {
+bereken_scenario <- function(lu_raster, lu_raster_omz, afstroom_raster, voeding_raster, hag_raster, kle_raster, infiltratie_raster, dedrainage_raster, overstroming_raster, naam_kolom) {
   
-  # A. som per natuurtype (codes 1 t/m 5)
+  # A1. som per natuurtype (codes 1 t/m 5)
   df_lu <- freq(lu_raster) %>%
     select(code = value, count) %>%
     mutate(waarde = count/100) %>%
+    dplyr::filter(code %in% c(1,2,3,4,5)) |> 
     mutate(deelindicator = recode(as.character(code),
       "1" = "lu_droog_bos",
       "2" = "lu_droog_open",
@@ -3197,7 +3291,26 @@ bereken_scenario <- function(lu_raster, afstroom_raster, voeding_raster, hag_ras
     )) %>%
     select(deelindicator, waarde)
   
-  # B. som kle binnen (1) en buiten (0) afstroomgebied
+  # A2. som per natuurtype omzetting (codes 1 t/m 5)
+  df_lu_omz <- freq(lu_raster_omz) %>%
+    select(code = value, count) %>%
+    mutate(waarde = count/100) %>%
+    dplyr::filter(code %in% c(1,2,3,4)) |>
+    mutate(deelindicator = recode(as.character(code),
+                                  "1" = "lu_droog_nieuw",
+                                  "2" = "lu_droog_omgezet",
+                                  "3" = "lu_nat_nieuw",
+                                  "4" = "lu_nat_omgezet"
+    )) %>%
+    select(deelindicator, waarde)
+  
+  # B1. som kle nieuw
+  kle_start <- global(start_kle, fun = "sum", na.rm = TRUE)$sum/100
+  kle_scen <- global(kle_raster, fun = "sum", na.rm = TRUE)$sum/100
+  kle_nieuw <- kle_scen - kle_start
+  df_kle_nieuw <- data.frame(deelindicator = "lu_kle_nieuw", waarde = kle_nieuw)
+  
+  # B2. som kle binnen (1) en buiten (0) afstroomgebied
   zonal_kle <- zonal(kle_raster, afstroom_raster, fun = "sum", na.rm = TRUE)
   colnames(zonal_kle) <- c("code", "waarde")
   
@@ -3250,18 +3363,18 @@ bereken_scenario <- function(lu_raster, afstroom_raster, voeding_raster, hag_ras
   df_hag <- data.frame(deelindicator = "lu_hag", waarde = opp_hag)
   
   # I. combineer alles voor dit scenario en geef de kolom de juiste naam
-  res_scenario <- bind_rows(df_lu, df_kle, df_inf, df_dedr, df_voeding, df_afstroom, df_overstr, df_hag)
+  res_scenario <- bind_rows(df_lu, df_lu_omz, df_kle_nieuw, df_kle, df_inf, df_dedr, df_voeding, df_afstroom, df_overstr, df_hag)
   colnames(res_scenario)[2] <- naam_kolom
   
   return(res_scenario)
 }
 
 # 4. voer de berekening uit voor elk scenario
-res1 <- bereken_scenario(lu_lijst[[1]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[1]], inf_lijst[[1]], dedr_lijst[[1]], overstr_lijst[[1]], "scen1")
-res2 <- bereken_scenario(lu_lijst[[2]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[2]], inf_lijst[[2]], dedr_lijst[[2]], overstr_lijst[[2]], "scen2")
-res3 <- bereken_scenario(lu_lijst[[3]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[3]], inf_lijst[[3]], dedr_lijst[[3]], overstr_lijst[[3]], "scen3_bos")
-res4 <- bereken_scenario(lu_lijst[[4]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[4]], inf_lijst[[4]], dedr_lijst[[4]], overstr_lijst[[4]], "scen3_gras")
-res5 <- bereken_scenario(lu_lijst[[5]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[5]], inf_lijst[[4]], dedr_lijst[[4]], overstr_lijst[[4]], "ref")
+res1 <- bereken_scenario(lu_lijst[[1]], lu_lijst_omz[[1]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[1]], inf_lijst[[1]], dedr_lijst[[1]], overstr_lijst[[1]], "scen1")
+res2 <- bereken_scenario(lu_lijst[[2]], lu_lijst_omz[[2]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[2]], inf_lijst[[2]], dedr_lijst[[2]], overstr_lijst[[2]], "scen2")
+res3 <- bereken_scenario(lu_lijst[[3]], lu_lijst_omz[[3]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[3]], inf_lijst[[3]], dedr_lijst[[3]], overstr_lijst[[3]], "scen3_bos")
+res4 <- bereken_scenario(lu_lijst[[4]], lu_lijst_omz[[4]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[4]], inf_lijst[[4]], dedr_lijst[[4]], overstr_lijst[[4]], "scen3_gras")
+res5 <- bereken_scenario(lu_lijst[[5]], lu_lijst_omz[[5]], afstroomgebied_01, voedingsgebied_01, hag_01, kle_lijst[[5]], inf_lijst[[5]], dedr_lijst[[5]], overstr_lijst[[5]], "ref")
 
 # 5. voeg de resultaten samen op basis van de referentietabel (voor juiste volgorde)
 eindtabel <- ref_tabel %>%
@@ -3280,6 +3393,11 @@ tabel_ha <- eindtabel %>%
                             "lu_droog_bos" = "lu_nieuwe_natuur_droog",
                             "lu_droog_open" = "lu_nieuwe_natuur_droog",
                             "lu_urbaan" = "lu_nieuwe_natuur_urbaan",
+                            "lu_droog_nieuw" = "lu_droog",
+                            "lu_droog_omgezet" = "lu_droog",
+                            "lu_nat_nieuw" = "lu_nat",
+                            "lu_nat_omgezet" = "lu_nat",
+                            "lu_kle_nieuw" = "lu_kle",
                             "lu_kle_afstroom" = "lu_kle",
                             "lu_kle_rest" = "lu_kle",
                             "lu_infiltratie_voeding" = "lu_infiltratie",
@@ -3299,7 +3417,7 @@ tabel_perc <- tabel_ha %>%
     eenh = "perc_ref",
     across(c(scen1, scen2, scen3_bos, scen3_gras), ~ (.x / ref) * 100), .after = deelindicator
   ) |> 
-  dplyr::filter(!indicator %in% c("lu_infiltratie", "lu_dedrainage", "lu_overstroming" )) 
+  dplyr::filter(!indicator %in% c("lu_droog", "lu_nat", "lu_infiltratie", "lu_kle", "lu_dedrainage", "lu_voeding", "lu_afstroom", "lu_hag")) 
 
 
 # 8. plak beide tabellen onder elkaar

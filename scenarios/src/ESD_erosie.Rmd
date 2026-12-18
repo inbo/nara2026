@@ -37,15 +37,17 @@ C = gewas- en bedrijfvoeringsfactor (dimensieloos).
 
 De methodologie wordt meer in detail beschreven in bijlage 2 van Nelissen et al. 2016.
 
-We berekenen telkens het verschil tussen het (risico op) bodemverlies in een scenario en het (risico op) bodemverlies in de huidige situatie (de referentietoestand in 2022). R, K en LS blijven constant met R x K x LS uitgedrukt in ton DS/ha.jaar.
+We berekenen telkens het verschil tussen het (risico op) bodemverlies in een scenario en het (risico op) bodemverlies in de huidige situatie (de referentietoestand in 2022). R en K blijven constant.
 
-1.  De **C-factoren voor de akkers** in het studiegebied bepalen we op basis van de gewascodes uit de landbouwpercelenkaart van 2022 en de meest recente tabel van departement Omgeving (11-8-2025) die elke gewascode verbindt met een C-factor (update van Swerts et al. 2020 - Bodemerosierisico-indicator). Op alle paarse (zeer sterk erosiegevoelige) en rode (sterk erosiegevoelige) akkerbouwpercelen rekenen we met een maximumwaarde van 0,5 voor C (veronderstelling: erosiegevoelige gewassen worden gemeden op dergelijke percelen).
+1.  **LS** verandert per scenario, omdat de hellingslengte afhangt van de perceelscontouren. Die laatste veranderen waar landbouw wordt omgezet naar natuur. In een eerste stap berekenen we dus LS per scenario. Dat gebeurt op basis van de watem-module in SAGA, de invoerkaarten voor dat model maken we in dit script klaar. Daarna bereken we R x K x LS uitgedrukt in ton DS/ha.jaar. Omdat LS heel erg gevoelig is aan de resolutie van de gebruikte basiskaarten, delen we het resultaat door een voor Vlaanderen berekende correctiefactor van 1,4 (Notebaert et al., 2005).
 
-2.  De **C-factoren voor andere ecosystemen** kennen we toe op basis van een samenvattende tabel gebaseerd op Van der Biest et al. (2014), die de codes uit de ecosysteemkaart verbindt met een C-factor.
+2.  De **C-factoren voor de akkers** in het studiegebied bepalen we op basis van de gewascodes uit de landbouwpercelenkaart van 2022 en de meest recente tabel van departement Omgeving (11-8-2025) die elke gewascode verbindt met een C-factor (update van Swerts et al. 2020 - Bodemerosierisico-indicator). Op alle paarse (zeer sterk erosiegevoelige) en rode (sterk erosiegevoelige) akkerbouwpercelen rekenen we met een maximumwaarde van 0,5 voor C (veronderstelling: erosiegevoelige gewassen worden gemeden op dergelijke percelen).
 
-3.  Voor **P** hanteren we op alle **paarse en rode akkerbouwpercelen** een gewogen gemiddelde erosiebeheersingsfactor van respectievelijk 0,32 en 0,40. Zo houden we rekening met de huidige erosierandvoorwaarden en de toepassing van beheermaatregelen als groenbedekkers en niet-kerende bodembewerking op dergelijke percelen.
+3.  De **C-factoren voor andere ecosystemen** kennen we toe op basis van een samenvattende tabel gebaseerd op Van der Biest et al. (2014), die de codes uit de ecosysteemkaart verbindt met een C-factor.
 
-4.  Om de **P-factor** voor erosiebescherming door **kleine landschapselementen op akkers** in rekening te brengen steunen we op onderstaande formule. Ze beschrijft de erosiereductie op een perceel in functie van de breedte van de KLE (een grasstrook, uitgedrukt in m) (Nelissen et al., 2016):
+4.  Voor **P** hanteren we op alle **paarse en rode akkerbouwpercelen** een gewogen gemiddelde erosiebeheersingsfactor van respectievelijk 0,32 en 0,40. Zo houden we rekening met de huidige erosierandvoorwaarden en de toepassing van beheermaatregelen als groenbedekkers en niet-kerende bodembewerking op dergelijke percelen.
+
+5.  Om de **P-factor** voor erosiebescherming door **kleine landschapselementen op akkers** in rekening te brengen steunen we op onderstaande formule. Ze beschrijft de erosiereductie op een perceel in functie van de breedte van de KLE (een grasstrook, uitgedrukt in m) (Nelissen et al., 2016):
 
     ln(TSSin/TSSuit) = 2,66 \* log(breedte grasstrook)
 
@@ -57,7 +59,8 @@ We berekenen telkens het verschil tussen het (risico op) bodemverlies in een sce
 
     Om een P-factor tussen 0 en 1 te bekomen, stellen we het minimum % KLE gelijk aan 1. We rekenen met een minimum P-waarde van 0.03, dat is de P-waarde bij 20% KLE (minimumwaarde in de data van Nelissen et al., 2016).
 
-5.  Omdat de **P x C-waarde** voor een akker op deze manier nog steeds lager kan worden dan de C-factor van een grasland of zelfs van een bos, limiteren we de PC-waarde tot een minimum gelijk aan de waarde voor grasland of struikachtige vegetatie = 0,01.
+6.  Omdat de **P x C-waarde** voor een akker op deze manier nog steeds lager kan worden dan de C-factor van een grasland of zelfs van een bos, limiteren we de PC-waarde tot een minimum gelijk aan de waarde voor grasland of struikachtige vegetatie = 0,01.
+
 
 ## 1. Data inladen en klaarmaken
 
@@ -84,10 +87,12 @@ De volgende datasets worden gebruikt:
 - kle_fractie_gecorrigeerd\_... -\> Aandeel KLE per 10x10m-cel in elk scenario. Resultaat van script 09_KLE.
 - fysges_ton_ha.tif -\> basiskaart van R x K x LS uit de RUSLE, 10x10m resolutie, wel uitgedrukt in ton/ha (voorlopig een versie uit NARA 2014 gebruikt)
 - afstroomgebied_5m_crs.tif -\> kaart met afstroomgebied van natuurgebieden, ander cijfer (id_nummer) per afstroomgebied, 5x5m resolutie. Gebruikt voor samenvatting van de resultaten.
+- kfactor_erosie.tif -\> een kaart met de [k-waarden voor erosieberekeningen](https://www.dov.vlaanderen.be/geonetwork/srv/dut/catalog.search#/metadata/ff28b153-137b-4ea0-bf0e-3acb07d5f348), resolutie 5m
+- landgebruik_erosie.tif -\> een kaart met de 7 landgebruiksklassen voor erosiemodellering, resolutie 5m
 
 ```{r bestanden_folders}
 
-studiegebied <- "rivierbeek"
+studiegebied <- "ijzer"
 
 # Kies de bestanden die je nodig hebt
 # ecosysteem_2022_upd.tif is steeds nodig als referentieraster
@@ -102,6 +107,7 @@ search_paths <- c(str_c("C:/R/NARA2026/scenarios/", studiegebied, "/data"), str_
 # Waar slaan we het resultaat op?
 
 result_path <- str_c("C:/R/NARA2026/scenarios/", studiegebied, "/resultaten")
+data_path <- str_c("C:/R/NARA2026/scenarios/", studiegebied, "/data")
 
 ```
 
@@ -182,7 +188,7 @@ data_list_ok <- lapply(data_list, harmoniseer_raster, ref = ref_raster)
 # 3. Zet bestanden in je Global Environment
 list2env(data_list_ok, envir = .GlobalEnv)
 
-# Apart voor afstroomgebied_5m_crs, en gewascode, want nog geen categorische variabelen
+# Apart voor afstroomgebied_5m_crs en gewascode, want nog geen categorische variabelen
 afstroomgebied <- rast(file.path(result_path, "afstroomgebied_5m_crs.tif")) |> 
   as.factor() |> 
   project(ref_raster, method = "near") |> 
@@ -192,6 +198,112 @@ gewascode <- rast(file.path(str_c("C:/R/NARA2026/scenarios/", studiegebied, "/da
   as.factor() |> 
   project(ref_raster, method = "near") |> 
   mask(ref_raster)
+
+```
+
+### 1.3 Basiskaarten voor LS-kaart aanmaken
+
+**Stap 1**: de startkaart voor LS aanmaken op basis van de landgebruikskaart voor erosiemodellering van het Departement Omgeving (resolutie 5m) en een gemiddelde DTM voor erosiemodellering (resolutie 5m). Dit gebeurt in het model [SAGA-watem](https://github.com/DOV-Vlaanderen/saga-watem). De benodigde landgebruikskaart heeft 7 klassen:
+
+- water = -1
+
+- urbaan verharde zones en gebouwen = -2
+
+- landbouw: 2 - 9999 –\> 1 code per perceel
+
+- bos = 10000
+
+- ander landgebruik = 1
+
+- NA = -9999
+
+Onder 'ander landgebruik' vallen alle pixels die inde bodembedekkingskaart geen bos of infrastructuur zijn en ook geen landbouwgebruikspercelen of GRB elementen bevatten. Het gaat dus voornamelijk over graslanden en akkerlanden die niet geregistreerd zijn in de landbouwgebruikspercelenkaart en urbaan groen.  
+
+**Stap 2**: voor **elk scenario** een **nieuwe landgebruikskaart** voor erosiemodellering aanmaken **met een resolutie van 5m**. Enkel cellen die van niet-natuur in de startkaart naar een natuurlijk landgebruik in de scenariokaart overgaan, moeten een nieuwe code krijgen in de basislandgebruikskaart. Nieuwe natuur krijgt de code van bos (10000), zo worden er geen tussenliggende perceelsgrenzen in rekening gebracht bij de berekening van de hellingslengte. Ook ontharde urbane cellen geven we de code van bos.
+
+**Stap 3**: met die nieuwe landgebruikskaarten als basis de LS-kaart berekenen in SAGA-watem.
+
+```{r basiskaarten erosiemodellering SAGA-watem, include = FALSE}
+landgebruik_erosie <- rast(file.path(str_c("C:/R/NARA2026/scenarios/", studiegebied, "/data"), "landgebruik_erosie.tif")) 
+plot(landgebruik_erosie)
+
+scen1 <- scen1_ecosysteem_finaal
+scen2 <- scen2_ecosysteem_finaal
+scen3_bos <- scen3_bos_ecosysteem_finaal
+scen3_gras <- scen3_gras_ecosysteem_finaal
+start <- ecosysteem_2022_upd
+
+natuur <- c(103, 104, 302, 320, 400, 401, 402, 403, 404, 410, 420, 501, 601, 701, 702, 901, 902, 1102, 1103)
+
+scen1_nieuwe_natuur <- ifel(!(start %in% natuur) & scen1 %in% natuur, 10000, 0)
+scen1_nieuwe_natuur_5m <- project(scen1_nieuwe_natuur, landgebruik_erosie, method = "near") |> mask(landgebruik_erosie)
+scen1_rest_mask <- ifel(scen1_nieuwe_natuur_5m == 0, 1, 0)
+landgebruik_erosie_scen1 <- landgebruik_erosie*scen1_rest_mask + scen1_nieuwe_natuur_5m
+
+plot(landgebruik_erosie_scen1)
+
+scen2_nieuwe_natuur <- ifel(!(start %in% natuur) & scen2 %in% natuur, 10000, 0)
+scen2_nieuwe_natuur_5m <- project(scen2_nieuwe_natuur, landgebruik_erosie, method = "near") |> mask(landgebruik_erosie)
+scen2_rest_mask <- ifel(scen2_nieuwe_natuur_5m == 0, 1, 0)
+landgebruik_erosie_scen2 <- landgebruik_erosie*scen2_rest_mask + scen2_nieuwe_natuur_5m
+
+plot(landgebruik_erosie_scen2)
+
+scen3_bos_nieuwe_natuur <- ifel(!(start %in% natuur) & scen3_bos %in% natuur, 10000, 0)
+scen3_bos_nieuwe_natuur_5m <- project(scen3_bos_nieuwe_natuur, landgebruik_erosie, method = "near") |> mask(landgebruik_erosie)
+scen3_bos_rest_mask <- ifel(scen3_bos_nieuwe_natuur_5m == 0, 1, 0)
+landgebruik_erosie_scen3_bos <- landgebruik_erosie*scen3_bos_rest_mask + scen3_bos_nieuwe_natuur_5m
+
+plot(landgebruik_erosie_scen3_bos)
+
+scen3_gras_nieuwe_natuur <- ifel(!(start %in% natuur) & scen3_gras %in% natuur, 10000, 0)
+scen3_gras_nieuwe_natuur_5m <- project(scen3_gras_nieuwe_natuur, landgebruik_erosie, method = "near") |> mask(landgebruik_erosie)
+scen3_gras_rest_mask <- ifel(scen3_gras_nieuwe_natuur_5m == 0, 1, 0)
+landgebruik_erosie_scen3_gras <- landgebruik_erosie*scen3_gras_rest_mask + scen3_gras_nieuwe_natuur_5m
+
+plot(landgebruik_erosie_scen3_gras)
+
+# Wegschrijven naar .tif
+writeRaster(landgebruik_erosie_scen1, file.path(data_path, "landgebruik_erosie_scen1.tif"), overwrite = TRUE)
+writeRaster(landgebruik_erosie_scen2, file.path(data_path, "landgebruik_erosie_scen2.tif"), overwrite = TRUE)
+writeRaster(landgebruik_erosie_scen3_bos, file.path(data_path, "landgebruik_erosie_scen3_bos.tif"), overwrite = TRUE)
+writeRaster(landgebruik_erosie_scen3_gras, file.path(data_path, "landgebruik_erosie_scen3_gras.tif"), overwrite = TRUE)
+
+```
+
+### 1.4 R x K x LS berekenen en omzetten naar 10m resolutie
+
+R-factor: 1290 MJ·mm·ha^-1^·h^-1^·jaar^-1^ (<https://omgeving.vlaanderen.be/nl/actualisatie-en-analyse-van-de-neerslagerosiviteitsfactor-r-voor-de-vlaamse-erosiemodellering>)
+
+```{r fysische geschiktheid erosie}
+
+# LS-factoren inladen na berekening in SAGA-watem
+ls_start <- rast(file.path(str_c("C:/R/NARA2026/scenarios/", studiegebied, "/data"), "ls_start.tif")) 
+ls_scen1 <- rast(file.path(str_c("C:/R/NARA2026/scenarios/", studiegebied, "/data"), "ls_scen1.tif"))
+ls_scen2 <- rast(file.path(str_c("C:/R/NARA2026/scenarios/", studiegebied, "/data"), "ls_scen2.tif"))
+ls_scen3_bos <- rast(file.path(str_c("C:/R/NARA2026/scenarios/", studiegebied, "/data"), "ls_scen3_bos.tif"))
+ls_scen3_gras <- rast(file.path(str_c("C:/R/NARA2026/scenarios/", studiegebied, "/data"), "ls_scen3_gras.tif"))
+
+# K- en R-factoren inladen
+k_factor <- rast(file.path(str_c("C:/R/NARA2026/scenarios/", studiegebied, "/data"), "kfactor_erosie.tif")) |> 
+  project(ls_start, method = "near")
+r_factor <- 1290
+corr <- 1.4 # Resolutie-correctiefactor omdat RUSLE opgesteld is voor een resolutie van 20m, een hogere resolutie schat de LS-waarde te hoog in. (zie methodologie SAGA-watem)
+
+# Berekening fysische geschiktheid in kg/ha.jaar (LS*K*R) op 5m resolutie
+fysges_start <- ls_start/corr * k_factor * r_factor 
+fysges_scen1 <- ls_scen1/corr * k_factor * r_factor
+fysges_scen2 <- ls_scen2/corr * k_factor * r_factor
+fysges_scen3_bos <- ls_scen3_bos/corr * k_factor * r_factor
+fysges_scen3_gras <- ls_scen3_gras/corr * k_factor * r_factor
+
+# Berekening fysische geschiktheid in kg/ha.jaar (LS*K*R) op 10m resolutie
+
+fysges_ton_ha_start <- resample(fysges_start, ref_raster, method = "bilinear") |> mask(ref_raster)
+fysges_ton_ha_scen1 <- resample(fysges_scen1, ref_raster, method = "bilinear") |> mask(ref_raster)
+fysges_ton_ha_scen2 <- resample(fysges_scen2, ref_raster, method = "bilinear") |> mask(ref_raster)
+fysges_ton_ha_scen3_bos <- resample(fysges_scen3_bos, ref_raster, method = "bilinear") |> mask(ref_raster)
+fysges_ton_ha_scen3_gras <- resample(fysges_scen3_gras, ref_raster, method = "bilinear") |> mask(ref_raster)
 
 ```
 
@@ -258,12 +370,18 @@ reclass_ecosysteem <- tbl_ecosysteem %>% select(ecosysteemcode, c_factor) %>% as
 ecosysteem_erosie <- classify(x = ecosysteem, rcl = reclass_ecosysteem, others = 0)
 ecosysteem_erosie_c <- ecosysteem_erosie*niet_akker_masker
 
-# 6. Resultaat optellen en vermenigvuldigen met fysische geschiktheid (R*K*LS uit de RUSLE-vergelijking) --> resultaat in ton DS/100m2
+# 6. Resultaat optellen en vermenigvuldigen met fysische geschiktheid (R*K*LS uit de RUSLE-vergelijking) --> resultaat in ton DS/100m2, aftoppen op 150ton/ha dus 1.5 ton/100m2
 cp_factor_totaal <- ecosysteem_erosie_c + akker_erosie_cp_fin
 #mapview(cp_factor_totaal)
-start_erosie <- fysges_ton_ha/100*cp_factor_totaal
+start_erosie_v1 <- fysges_ton_ha/100*cp_factor_totaal
+start_erosie_ruw <- fysges_ton_ha_start/100*cp_factor_totaal
+start_erosie <- ifel(start_erosie_ruw > 1.5, 1.5, start_erosie_ruw) #aftoppen op 150ton/ha dus 1.5 ton/100m2
+
 writeRaster(start_erosie, file.path(result_path, "start_erosie.tif"), overwrite = TRUE)
-mapview(start_erosie)
+writeRaster(start_erosie_v1, file.path(result_path, "start_erosie_v1.tif"), overwrite = TRUE)
+plot(start_erosie_ruw)
+plot(start_erosie)
+plot(start_erosie_v1)
 ```
 
 # 3. Scenario 1: vermeden (risico op) bodemverlies
@@ -318,21 +436,28 @@ ecosysteem_erosie_c <- ecosysteem_erosie*niet_akker_masker
 
 cp_factor_totaal <- ecosysteem_erosie_c + akker_erosie_cp_fin
 #mapview(cp_factor_totaal)
-scen1_erosie <- fysges_ton_ha/100*cp_factor_totaal
+scen1_erosie_v1 <- fysges_ton_ha/100*cp_factor_totaal
+scen1_erosie_ruw <- fysges_ton_ha_scen1/100*cp_factor_totaal
+scen1_erosie <- ifel(scen1_erosie_ruw > 1.5, 1.5, scen1_erosie_ruw) #aftoppen op 150ton/ha dus 1.5 ton/100m2
 
 #mapview(scen1_erosie)
 
 # 7. Vermeden erosie = verschil tussen startkaart en erosie in het scenario
 
 scen1_erosie_vermeden <- start_erosie - scen1_erosie
-# totaal <- global(scen1_erosie_vermeden, fun = "sum", na.rm = TRUE)$sum
-# totaal
+scen1_erosie_vermeden_v1 <- start_erosie_v1 - scen1_erosie_v1
+totaal_v1 <- global(scen1_erosie_vermeden_v1, fun = "sum", na.rm = TRUE)$sum
+totaal_v1
+totaal <- global(scen1_erosie_vermeden, fun = "sum", na.rm = TRUE)$sum
+totaal
 # totaal_opp_kle <- global(kle_fractie, fun = "sum", na.rm = TRUE)$sum/100
 # totaal_opp_kle
 # totaal_erosie_akker <- global(scen1_erosie_vermeden*akker_masker, fun = "sum", na.rm = TRUE)$sum
 # totaal_erosie_akker
 writeRaster(scen1_erosie_vermeden, file.path(result_path, "scen1_erosie_vermeden.tif"), overwrite = TRUE)
+writeRaster(scen1_erosie_vermeden_v1, file.path(result_path, "scen1_erosie_vermeden_v1.tif"), overwrite = TRUE)
 mapview(scen1_erosie_vermeden)
+mapview(scen1_erosie_vermeden_v1)
 ```
 
 # 4. Scenario 2: vermeden (risico op) bodemverlies
@@ -385,7 +510,8 @@ ecosysteem_erosie_c <- ecosysteem_erosie*niet_akker_masker
 
 cp_factor_totaal <- ecosysteem_erosie_c + akker_erosie_cp
 #mapview(cp_factor_totaal)
-scen2_erosie <- fysges_ton_ha/100*cp_factor_totaal
+scen2_erosie_ruw <- fysges_ton_ha_scen2/100*cp_factor_totaal
+scen2_erosie <- ifel(scen2_erosie_ruw > 1.5, 1.5, scen2_erosie_ruw) #aftoppen op 150ton/ha dus 1.5 ton/100m2
 
 #mapview(scen2_erosie)
 
@@ -452,7 +578,8 @@ ecosysteem_erosie_c <- ecosysteem_erosie*niet_akker_masker
 
 cp_factor_totaal <- ecosysteem_erosie_c + akker_erosie_cp
 #mapview(cp_factor_totaal)
-scen3_bos_erosie <- fysges_ton_ha/100*cp_factor_totaal
+scen3_bos_erosie_ruw <- fysges_ton_ha_scen3_bos/100*cp_factor_totaal
+scen3_bos_erosie <- ifel(scen3_bos_erosie_ruw > 1.5, 1.5, scen3_bos_erosie_ruw) #aftoppen op 150ton/ha dus 1.5 ton/100m2
 
 #mapview(scen3_bos_erosie)
 
@@ -518,7 +645,8 @@ ecosysteem_erosie_c <- ecosysteem_erosie*niet_akker_masker
 
 cp_factor_totaal <- ecosysteem_erosie_c + akker_erosie_cp
 # mapview(cp_factor_totaal)
-scen3_gras_erosie <- fysges_ton_ha/100*cp_factor_totaal
+scen3_gras_erosie_ruw <- fysges_ton_ha_scen3_gras/100*cp_factor_totaal
+scen3_gras_erosie <- ifel(scen3_gras_erosie_ruw > 1.5, 1.5, scen3_gras_erosie_ruw) #aftoppen op 150ton/ha dus 1.5 ton/100m2
 
 # mapview(scen3_gras_erosie)
 
@@ -554,7 +682,7 @@ scen3_gras <- file.path(result_path, "scen3_gras_erosie_vermeden.tif")
 startkaart <- rast(file.path(result_path, "start_erosie.tif"))
 totaal_start <- global(startkaart, fun = "sum", na.rm = TRUE)$sum
 
-scenario_files <- c(scen1, scen2, scen3_bos, scen3_gras)
+scenario_files <- c(scen1, scen2, scen3_gras, scen3_bos)
 scenario_namen <- c("Scenario 1", "Scenario 2", "Scenario 3 gras", "Scenario 3 bos")
 
 resultaten <- list()
